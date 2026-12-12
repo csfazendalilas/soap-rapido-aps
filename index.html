@@ -37,7 +37,7 @@ h3{font-size:15px;letter-spacing:-.2px}
 .quiet{color:#606577}
 .next{color:var(--primary);background:#efecff;border-color:#dcd6fd;font-weight:600;padding:11px 16px}
 .next:hover{background:#e6e0ff}
-.columns{display:grid;grid-template-columns:1.22fr 1fr;align-items:start;gap:24px;padding-bottom:44px}
+.columns{display:grid;grid-template-columns:1.22fr 1fr;align-items:start;gap:24px;padding-bottom:20px}
 .card{background:white;border:1px solid #e2e3eb;border-radius:18px;box-shadow:0 3px 9px #24234904,0 1px 3px #24234903;min-width:0}
 .tabs{position:sticky;top:0;background:white;border-radius:18px 18px 0 0;z-index:1;display:flex;justify-content:space-around;padding:0 13px}
 .tabs,.previewHead{border-bottom:1px solid var(--line);height:66px}
@@ -91,6 +91,11 @@ aside{position:sticky;top:20px;min-width:0}
 #copy{width:100%;height:47px;font-size:15px;border-radius:11px}
 .privacy{justify-content:center;font-size:12.5px;color:#727689;margin:15px 0;gap:6px}
 .privacy svg{width:15px;height:15px}
+.folder{padding:18px var(--pad);margin-bottom:44px;gap:16px;text-wrap:balance}
+.folder h2{font-size:16px;letter-spacing:-.25px}
+.folder p{color:var(--muted);font-size:13px;margin-top:2px}
+.folder a{flex-shrink:0;justify-content:center;min-height:44px;border:1px solid #dcd6fd;border-radius:10px;text-decoration:none}
+@media(max-width:540px){.folder{flex-direction:column;align-items:stretch;gap:12px}}
 #manual{padding:15px var(--pad)}
 #editor{height:clamp(210px,45vh,560px);line-height:1.6}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#222438;color:white;padding:12px 20px;border-radius:12px;box-shadow:0 8px 26px #16113426;z-index:5;width:max-content;max-width:90vw}
@@ -281,6 +286,13 @@ body:has(#tcleDialog[open]){overflow:hidden}
    <div class="row privacy" data-icon="shield">Sem salvamento automático. Cole o SOAP no prontuário.</div>
   </aside>
  </div>
+ <section class="card between folder" aria-labelledby="folderTitle">
+  <div>
+   <h2 id="folderTitle">Implanon – Orientações para a paciente</h2>
+   <p id="folderInfo">Versão adaptada para 5 anos · PDF · 2&nbsp;páginas</p>
+  </div>
+  <a id="folderImplanon" class="row next" data-icon="download" aria-describedby="folderInfo" href="folder-implanon-5-anos.pdf" download="folder-implanon-5-anos.pdf" target="_blank" rel="noopener noreferrer">Baixar folder</a>
+ </section>
 </main>
 <dialog id="tcleDialog" aria-labelledby="tcleTitle" aria-describedby="tcleHint tcleInfo">
  <div class="between">
@@ -308,6 +320,7 @@ const icons = {
  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2m2-3v6m10-6v6M3 11h18',
  trash:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',
  arrow:'M4 12h16m-6-6 6 6-6 6',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
  file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 12h8m-8 4h6',
  edit:'M14 5l5 5M3 21l5-1L21 7q1-1 0-2l-2-2q-1-1-2 0L4 16Z',
  copy:'M9 9h12v12H9zM5 15H3V3h12v2',
