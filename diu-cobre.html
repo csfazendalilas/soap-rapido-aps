@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
 <title>DIU de cobre | SOAP Rápido – APS</title>
 <style>
 :root{--ink:#202232;--muted:#666b7d;--primary:#6046d9;--tint:#f1eeff;--line:#e8e8ef;--edge:#dbdce6;--pad:clamp(20px,2.1vw,32px)}
@@ -199,13 +199,29 @@ summary{cursor:pointer;color:var(--primary);font-weight:600}
 #review{max-height:125px}
 [data-field=depth] .chip{padding-inline:10px}
 .deviceFields .question:last-child{grid-column:auto}
+/* O QR Code é local e idêntico para todos os atendimentos. */
+#openTCLE{color:var(--primary);font-weight:600;white-space:nowrap;min-height:40px}
+#tcleDialog{width:min(420px,94vw);max-height:91dvh;padding:20px 22px;text-align:center}
+#closeTCLE{padding:8px;color:var(--muted)}
+#tcleDialog img{display:block;width:min(246px,100%);height:auto;margin:auto;image-rendering:pixelated}
+#tcleDialog p{margin:8px 0 12px}
+#tcleDialog .tcleInfo{font-size:13px;margin:0 0 17px}
+#tcleDialog a{display:flex;align-items:center;justify-content:center;color:white;background:var(--primary);padding:12px 10px;gap:8px;border-radius:10px;font-weight:600;text-decoration:none}
+#tcleDialog a:hover{background:#4f34be}
+#tcleDialog a:focus-visible{outline:3px solid #cfc7ff;outline-offset:2px}
+body:has(#tcleDialog[open]){overflow:hidden}
+@media(max-width:590px){header .status{display:none}#openTCLE{padding:9px;font-size:13px;gap:6px}}
+@media(max-width:369px){header .aps{display:none}#openTCLE{padding:8px 6px;font-size:12px}.brand{font-size:16px}}
 </style>
 </head>
 <body spellcheck="false">
 <header>
  <div class="wrap between">
   <div class="brand"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3Q11 2 13 2H19Q21 2 21 4V11H28Q30 11 30 13V19Q30 21 28 21H21V28Q21 30 19 30H13Q11 30 11 28V21H4Q2 21 2 19V13Q2 11 4 11H11Z" fill="white"/><path d="M2 16h9l3-5 4 10 3-5h9" stroke="#7052e5" stroke-linejoin="round" stroke-width="2.1" fill="none"/></svg></span> SOAP Rápido <span class="aps">APS</span></div>
-  <span class="status">Modo offline</span>
+  <div class="row">
+   <span class="status">Modo offline</span>
+   <button id="openTCLE" class="outline" data-icon="camera" aria-haspopup="dialog" aria-controls="tcleDialog">TCLE em PDF</button>
+  </div>
  </div>
 </header>
 <main class="wrap">
@@ -256,10 +272,20 @@ summary{cursor:pointer;color:var(--primary);font-weight:600}
     </div>
     <div class="copybox"><div id="review" role="status"></div><button class="primary" id="copy" data-icon="copy">Copiar SOAP</button></div>
    </section>
-   <div class="row privacy" data-icon="shield">Sem armazenamento de dados no aplicativo.</div>
+   <div class="row privacy" data-icon="shield">Sem salvamento automático. Cole o SOAP no prontuário.</div>
   </aside>
  </div>
 </main>
+<dialog id="tcleDialog" aria-labelledby="tcleTitle" aria-describedby="tcleHint tcleInfo">
+ <div class="between">
+  <h2 id="tcleTitle" class="row"><i data-icon="camera"></i>TCLE em PDF</h2>
+  <button id="closeTCLE" data-icon="close" aria-label="Fechar" autofocus></button>
+ </div>
+ <p id="tcleHint">Aponte a câmera do celular para o QR Code e fotografe as páginas do termo no conversor.</p>
+ <img width="246" height="246" alt="QR Code para abrir o conversor de TCLE no celular" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAzQAAAM0AQAAAABFCVraAAAD+0lEQVR42u3dSXLlKBAAUOjwXv8Gff/boRNkLTQwiO9ldaB+Wjg08iLMwukEkhzpbxz7P+nvHBwOh8PhcDgcDofD4XA4HA6Hw+FwOBwOh8PhcP5TJ4/HJ6WU9pxT2s877Zd7/8rXBvQPh8PhcDirOT/txVaaizMY2OI4i/teNA/2fJ1t5UsD+ofD4XA4nNWd4T//nD8pRZTzLKUtmgUPEaXNH8wa0D8cDofD4bzV2SLqSEM7tNCFC35vHA6Hw+H8T5wrIIgoKUVERM7/nuFCzvl84PfG4XA4HM6LnJ/h+pEO2ErK9ySEc/7BMeugpJT2z/H0lwb0D4fD4XA4S8cHe/7t1SNS6MOF5qz82oD+4XA4HA5nyfjg60yCaH5cEUA0EcWem1f0D4fD4XA4yzvHlIKIiHjMNtzaB3WaQXsW5xf1bPj2PIr+4XA4HA5ncef6o35kCHJdwXjOT/yc783mJ9bP1EficDgcDmf9/MG5QqHc2YCaTtgel+0X3VHfkz/gcDgcDmf9+KCNBWoiYBwoaO89ooft2yCD+IDD4XA4nIWcbn7i/rmLJ5euqnJXN/mckHi9nJt7XVP6h8PhcDicN+QPutTB/Ec8sgu1lVliQf6Aw+FwOJyl8wepSR0cWy61VZGu1MHnSg5cT2uyYXgl9A+Hw+FwOMvHB3GOG7QlDerRRgp1T8da+uAaUKiFk/QPh8PhcDiLOuP8xMduCl3pg9nihK8zGo0vcDgcDofzivzB5w4Dypg6GJ7mMe2QJrsz6B8Oh8PhcF6RP2gTBts8pzArc/D4TP1EDofD4XBeER8MwwhDQeVZ9aTZEof2ML7A4XA4HM4r4oNfgoRZVDCbf5AmtZXEBxwOh8PhrBkfPCool77Mwdcyic/QwPxEDofD4XBWdn6mMUNK9xrFa6FiXf0YzerHoxJCud6rUxjVP+BwOBwO52XxQU5bGRci1LoGtbhBW4J5bCD6ssz6h8PhcDicdeODcxnjERrEfVb6zRXuqkhfQoPzM/3D4XA4HM7q8cG1NVM8EwEppdRsyFTvpccWTnnyiv7hcDgcDmfV+CCPz+ogw1ABqQYTV+CQ+iDhWaBZ/3A4HA6Hs2R8MKua2G7SdM1AzOcWTmWMKOIODfQPh8PhcDiviQ9qEuGZCHgUVB5mL3ZRQYzpBP3D4XA4HM7C8cH86KYetHHEESm0GzrPEgv6h8PhcDicpZzv9ZGGjRTamkmz/Rdqe+VswP4LHA6Hw+G8JH8Qk8t8r2+sdQ3iHlDI/erHrH84HA6Hw3lV/mA4tknWoEsTzLZ9HHZnkD/gcDgcDmc9J8dfYXb9w+FwOBwOh8PhcDgcDofD4XA4HA6Hw+FwOBzOe50/XWJboi49w8EAAAAASUVORK5CYII=">
+ <p id="tcleInfo" class="tcleInfo">O PDF fica no aparelho usado para criá-lo. O QR Code não transfere arquivos nem dados do atendimento.</p>
+ <a href="tcle-pdf.html" target="_blank" rel="noopener noreferrer">Abrir conversor em nova aba <i data-icon="external"></i></a>
+</dialog>
 <dialog id="confirm">
  <h2></h2><p></p>
  <div class="actions"><button class="outline" id="cancel">Cancelar</button><button class="primary" id="accept"></button></div>
@@ -269,6 +295,9 @@ summary{cursor:pointer;color:var(--primary);font-weight:600}
 'use strict';
 const $ = id => document.getElementById(id);
 const icons = {
+ camera:'M2 9a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ close:'M6 6l12 12M18 6 6 18',
+ external:'M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5',
  steps:'M9 6h12M9 12h12M9 18h12M2 5l1.5 1.5L6 4M2 11l1.5 1.5L6 10M2 17l1.5 1.5L6 16',
  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2m2-3v6m10-6v6M3 11h18',
  trash:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',
@@ -841,6 +870,7 @@ function update(){
 
  }
  $('review').textContent=reminders.join(' ');
+ syncExitWarning();
 }
 let timer;
 function toast(message){
@@ -865,6 +895,7 @@ function manualMode(on){
  $('edit').innerHTML=on?'Voltar ao automático':icon('edit')+'Editar';
  $('editor').value=on?generated:'';
  if(on)$('editor').focus();
+ syncExitWarning();
 }
 $('edit').onclick=()=>{
  if(editing&&$('editor').value!==generated)
@@ -885,10 +916,27 @@ function reset(next){
  window.scrollTo(0,0);
  toast(next?'Pronto para a próxima paciente.':'Atendimento limpo.');
 }
+// Aviso nativo de saída, sem gravar respostas ou textos no navegador.
+function hasEntry(){
+ return guideChecks.some(box=>box.checked) || !!document.querySelector('.date').value ||
+  Object.values(answers).some(Boolean) || (editing && $('editor').value!==generated);
+}
+function warnOnExit(event){
+ event.preventDefault();
+ event.returnValue=true;
+}
+function syncExitWarning(){
+ if(hasEntry())window.addEventListener('beforeunload',warnOnExit);
+ else window.removeEventListener('beforeunload',warnOnExit);
+}
+$('guide').addEventListener('change',syncExitWarning);
+$('manual').addEventListener('input',syncExitWarning);
+$('openTCLE').onclick=()=>$('tcleDialog').showModal();
+$('closeTCLE').onclick=()=>$('tcleDialog').close();
 function requestReset(next){
- if(!editing&&!guideChecks.some(box=>box.checked)&&!document.querySelector('.date').value&&!Object.values(answers).some(Boolean))return reset(next);
+ if(!hasEntry())return reset(next);
  ask(next?'Iniciar próxima paciente?':'Limpar atendimento?',
- 'As respostas, as marcações do passo a passo e as edições do SOAP serão apagadas.',
+ 'Confira se o SOAP foi salvo no prontuário. As respostas, as marcações e as edições serão apagadas.',
  next?'Próxima paciente':'Limpar',()=>reset(next));
 }
 $('next').onclick=()=>requestReset(true);
