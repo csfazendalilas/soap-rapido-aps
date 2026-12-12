@@ -476,7 +476,7 @@ const formPages=[
    choice('contraList','Contraindicações presentes ou suspeitas',labelContra,{multi:true,when:a=>a.contra==='Sim'}),
    detail('contraText','Outras contraindicações ou detalhes','Complemento livre','contra','Sim')],
   [choice('eligible','Elegibilidade para inserção',['Elegível','Não elegível','Em avaliação'],{hint:'Decisão do profissional de saúde após avaliação individual.'})],
-  [field('assessment','Achados e justificativa da triagem (O)','Complemento da avaliação, se necessário'),
+  [field('assessment','Complemento da triagem (S2)','Critérios ou justificativa da decisão, se necessário'),
    field('diagnoses','Outros diagnósticos (A)','Além das comorbidades já selecionadas')]
  ],
  [
@@ -511,8 +511,8 @@ const formPages=[
 
 // Modelos textuais do SOAP — editar aqui para revisar a redação clínica.
 const headings=[
- ['S','Subjetivo','História clínica e queixa da paciente'],
- ['O','Objetivo','Exame físico, testes, triagem e procedimento'],
+ ['S','Subjetivo','Anamnese e triagem clínica'],
+ ['O','Objetivo','Exame físico, testes e procedimentos'],
  ['A','Avaliação','Diagnósticos, comorbidades e procedimento'],
  ['P','Plano','Orientações e acompanhamento']
 ];
@@ -541,7 +541,7 @@ function implanonSOAP(a){
  const method=selected(a.method,a.methodText);
  const period=selected(a.interval,a.intervalText);
  const sex=a.sex==='Outra data'?a.sexText:a.sex;
- const S=paragraph([
+ const anamnesis=paragraph([
   reason && 'Motivo da escolha do Implanon: '+reason,
   a.method==='Nenhum'?'Não utiliza método contraceptivo':(method||a.name||a.adherence)&&join([
    (method||a.name)&&'Método atual: '+join([method,a.name]),
@@ -558,15 +558,19 @@ function implanonSOAP(a){
  const findings=paragraph([
   join([a.pa&&'PA '+a.pa+' mmHg',a.fc&&'FC '+a.fc+' bpm',a.weight&&'Peso '+a.weight+' kg',a.bmi&&'IMC '+a.bmi+' kg/m²']),
   a.exam&&'Exame físico: '+a.exam,
-  binary(a.symptoms,'Presença de sinais ou sintomas de gestação','Sem sinais ou sintomas de gestação'),
   a.test && 'Teste de gravidez '+lower(a.test)+(a.testText?' ('+a.testText+')':'')]);
  const screening=paragraph([
+  binary(a.symptoms,'Presença de sinais ou sintomas de gestação','Sem sinais ou sintomas de gestação'),
   a.pregnancy==='Sim'?'Gestação excluída pelo profissional de saúde'+(criteria?' ('+criteria+')':''):criteria&&'Critérios avaliados para exclusão de gestação: '+criteria,
   {Não:'Gestação não excluída',Inconclusivo:'Avaliação de gestação inconclusiva'}[a.pregnancy],
   mecText(a),
   binary(a.contra,'Contraindicações identificadas'+(a.contraText||a.contraList?': '+join([list(a.contraList),a.contraText]):''),'Sem contraindicações identificadas'),
   a.eligible && (a.eligible==='Em avaliação'?'Elegibilidade para inserção em avaliação':a.eligible+' para inserção do Implanon'),a.assessment
  ]);
+ // No Subjetivo, separar a história da paciente da triagem do profissional.
+ const S=anamnesis && screening
+  ? 'S1 – Anamnese\n'+anamnesis+'\n\nS2 – Triagem clínica\n'+screening
+  : anamnesis || (screening?'Triagem clínica\n'+screening:'');
  // Registrar somente o procedimento confirmado e as condições informadas.
  // A triagem não gera diagnóstico e a tentativa não equivale à inserção.
  const A=paragraph([
@@ -605,7 +609,7 @@ function implanonSOAP(a){
  }
  if(a.insertion==='Não realizada')procedure.push('Inserção do Implanon não realizada'+(a.why?': '+a.why:''));
  if(inserted(a))procedure.push(binary(a.card,'Cartão da usuária entregue','Cartão da usuária não entregue'));
- const O=[findings,screening,paragraph(procedure)].filter(Boolean).join('\n');
+ const O=[findings,paragraph(procedure)].filter(Boolean).join('\n');
  const plan=[];
  if(inserted(a)){
   plan.push(implantDuration);
@@ -637,7 +641,7 @@ function openPage(index,scroll=true){
   $('panels').children[index].scrollIntoView({block:'start'});
  }
  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',index===i));
- if(scroll)focusPreview(index===0?0:1);
+ if(scroll)focusPreview(index===2?1:0);
 }
 function syncSection(){
  const panels=[...$('panels').children];
