@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TCLE em PDF | SOAP Rápido – APS</title>
+<style>
+:root{--bg:#f7f8fc;--paper:white;--ink:#202232;--muted:#64697c;--line:#e3e4ee;--accent:#6046d9;--tint:#f1eeff;--soft:#faf9ff;--danger:#b53246}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;font:15px/1.5 "Inter","Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit;color:inherit} button{cursor:pointer;touch-action:manipulation;display:inline-flex;gap:9px;align-items:center;justify-content:center;border:1px solid #dcdde8;background:#fff;border-radius:11px;min-height:44px;padding:10px 16px;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 2px 3px #22234b06}
+button:not(:disabled):hover{border-color:#b8aff1;background:var(--soft);color:var(--accent)}
+button:disabled{cursor:default;opacity:.48}
+button:focus-visible,input:focus-visible,select:focus-visible,.box:focus-within,.options input:focus-visible+span{outline:3px solid #c7bdff;outline-offset:2px}
+button.primary{background:var(--accent);border-color:transparent;color:white;box-shadow:0 3px 6px #6748df1c}
+button.primary:hover:not(:disabled){background:#5036c3;border-color:transparent;color:white}
+svg{width:20px;height:20px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1096px,91%);margin:auto}.row,.between,.brand,.tools{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}header .wrap{height:76px}
+.brand{font-weight:700;letter-spacing:-.8px;font-size:21px;gap:10px}.logo{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#8266fa,#5938cf);box-shadow:0 2px 4px #6545ce22}
+.logo svg{width:28px;height:28px;stroke:none}.aps{color:var(--accent);background:var(--tint);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700;letter-spacing:.45px}
+#phone{min-height:39px;padding:8px 13px}#phone svg{color:var(--accent);width:18px}
+h1,h2,h3,p,fieldset{margin:0}h1{font-size:clamp(28px,3vw,36px);letter-spacing:-1.35px;line-height:1.2}h2{font-size:18px;letter-spacing:-.5px}h3{font-size:20px;letter-spacing:-.55px}
+.heading{margin:42px 0 26px}.heading p{margin-top:7px;color:var(--muted);font-size:16px}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:22px;align-items:start}
+.card,dialog{background:var(--paper);border:1px solid var(--line);border-radius:19px;box-shadow:0 3px 10px #24325e05,0 1px 2px #25224c04}
+.card{padding:24px;min-width:0}.pages{align-self:stretch;display:flex;flex-direction:column}
+.title{gap:10px;margin-bottom:22px;min-height:30px}.title svg{color:var(--accent);width:22px;height:22px}
+.count{border-radius:8px;font-size:13px;min-width:25px;padding:2px 7px;text-align:center;color:var(--accent);background:var(--tint);font-weight:600}
+#clear{margin-left:auto;font-size:13px;color:var(--muted);padding:5px 0;min-height:30px;border:none;box-shadow:none}#clear:hover{color:var(--danger);background:none}
+#drop{min-height:324px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:15px;border:1.5px dashed #c2b9f2;background:var(--soft);text-align:center;padding:24px 10px;flex:1}
+#drop.over{border-color:var(--accent);background:#efebff}
+.art{width:168px;height:auto;margin-bottom:15px}
+.hint{color:var(--muted);font-size:14px;margin-top:4px}
+.actions{margin-top:22px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#drop.small{padding:14px 6px;min-height:auto;flex:0}#drop.small .actions{margin:0}#drop.small .intro{display:none}
+label,legend{font-weight:600;font-size:14px;display:block;padding:0}.box{display:flex;align-items:center;border:1px solid #dcdde8;border-radius:10px;overflow:hidden;margin-top:7px}
+.box input{font-size:16px;padding:10px 12px;width:100%;min-width:0;outline:none;border:none;background:transparent}
+.box span{padding:0 13px;color:var(--muted);font-size:15px;border-left:1px solid var(--line)}
+fieldset{border:0;min-width:0;padding:0;margin-top:21px}
+.options{display:flex;background:#f3f4f8;padding:4px;border-radius:11px;margin-top:8px;gap:2px}
+.options label{flex:1;position:relative;cursor:pointer}.options input{position:absolute;opacity:0;width:1px;height:1px}
+.options span{display:block;border-radius:8px;padding:8px 4px;text-align:center;font-size:13px;color:var(--muted);font-weight:500;border:1px solid transparent}
+.options input:checked+span{color:var(--accent);background:#fff;border-color:#e6e3f6;box-shadow:0 1px 4px #1f185115;font-weight:600}
+#info{font-size:13px;margin-top:8px;color:var(--muted)}
+.meta{margin:21px 0 18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.meta .between+.between{margin-top:9px}.meta strong{font-weight:600;color:var(--ink)}
+.full{width:100%;min-height:47px;font-size:15px}#share{margin-top:10px}
+.privacy{display:flex;justify-content:center;gap:8px;color:var(--muted);font-size:13px;line-height:1.5;margin:23px auto 36px}
+.privacy svg{width:17px;height:19px;color:#538078}
+#list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+#list:not(:empty){margin-bottom:16px}
+li{border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+.thumb{border-radius:6px;position:relative;padding:0;background:#f4f4fb;overflow:hidden;flex:none;width:58px;height:72px}
+.thumb img{object-fit:contain;width:100%;height:100%}.thumb svg{position:absolute;right:1px;bottom:1px;background:white;border-radius:5px;padding:2px}
+li b{font-size:14px}li small{display:block;color:var(--muted);font-size:12px}.tools{gap:2px;margin-left:auto}
+.icon{padding:0;box-shadow:none;border-color:transparent;color:#5a5f73;width:39px;min-height:39px;flex:none}.icon svg{width:19px}
+button.remove:not(:disabled):hover{background:#fff2f3;color:var(--danger);border-color:transparent}
+#note{font-size:14px;color:var(--accent);margin-top:12px}#note:empty{display:none}#note.error{color:var(--danger)}
+dialog{color:var(--ink);padding:22px;width:min(460px,94vw);max-height:92dvh}dialog::backdrop{background:#19182e66}
+dialog .topline{margin-bottom:14px}dialog p{font-size:14px;margin:12px 0;color:#555c70}
+dialog b{color:var(--ink)}dialog .actions{justify-content:flex-end}
+#viewer,#cam{width:min(840px,96vw);padding:16px}
+#sheet{max-width:100%;max-height:72dvh;display:block;margin:auto;object-fit:contain}
+video{background:#19192c;border-radius:12px;width:100%;max-height:52dvh;display:block}
+select{width:100%;padding:9px;border:1px solid var(--line);margin-bottom:10px;border-radius:9px;background:white}
+#confirm{background:var(--danger);color:white;border-color:transparent}
+.mobile{display:none}
+@media(min-width:881px){.settings{position:sticky;top:18px}}
+@media(max-width:960px){.grid{grid-template-columns:1.4fr 1fr;gap:16px}.wrap{width:94%}.card{padding:20px}}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.wrap{max-width:650px;width:91%}.heading{margin:26px 0 18px}.title{margin-bottom:15px}.heading p{font-size:15px}#drop{min-height:260px}.art{width:135px}}
+@media(max-width:600px){
+header .wrap{height:63px}.brand{gap:7px;font-size:18px}.logo{width:32px;height:32px;border-radius:10px}.aps{font-size:10px}
+#phone{font-size:13px;padding:8px;gap:4px}.desktop{display:none}.mobile{display:inline}
+.card{padding:16px;border-radius:16px}h2{font-size:17px}.title{gap:7px;margin-bottom:12px}.heading{margin:24px 0 16px}.heading p{font-size:14px}
+#drop{padding:18px 12px;min-height:0}.art{width:116px;margin-bottom:7px}h3{font-size:18px}.hint{font-size:13px}
+#drop .actions{width:100%;margin-top:16px;gap:9px}#drop button{flex:1 0 100%;padding:10px 6px}#take{order:-1}
+#take{background:var(--accent);color:white;border-color:transparent}#choose{background:white;color:var(--ink);border-color:var(--line)}
+#drop.small .actions{margin:0}#drop.small{padding:10px}#drop.small button{flex:1 0 110px;font-size:13px;gap:5px}
+fieldset{margin-top:16px}.meta{margin-top:15px}.privacy{font-size:12px;margin-top:17px}
+li.row{gap:7px;padding:8px;flex-wrap:wrap}.thumb{width:43px;height:56px}li b{font-size:13px}li .icon{width:34px;min-height:40px}.tools{gap:0}
+}
+@media(max-width:370px){.title svg{display:none}.title h2{font-size:16px}.tools{gap:6px}.tools .icon{width:39px}li .tools{margin:auto}#phone svg{display:none}}
+/* QR estático. Contém somente a URL pública do conversor. */
+.heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0}
+#qrOpen{padding:0 4px 0 17px;border-radius:15px;text-align:left;gap:12px;flex-shrink:0}
+#qrOpen img{width:123px;height:123px;border-radius:12px;image-rendering:pixelated}
+#qrOpen strong{font-size:16px;display:block;letter-spacing:-.25px}
+#qrOpen small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:6px}
+#qrOpen .zoom{margin-top:11px;color:var(--accent);display:flex;align-items:center;gap:5px;font-size:13px}
+.zoom svg{width:16px;height:16px}
+#qrLarge{display:block;width:min(287px,100%);height:auto;margin:0 auto;image-rendering:pixelated}
+#qrPanel{text-align:center}#qrPanel p{margin:5px 0 13px}
+#guide .topline{margin-bottom:4px}
+#guide summary{color:var(--accent);cursor:pointer;font-weight:600;font-size:14px;padding:7px 0}
+#guide details{border-top:1px solid var(--line)}
+#guide details p{margin-top:2px}
+@media(max-width:850px){#qrOpen{display:none}.heading{margin:24px 0 18px}}
+@media(max-width:600px){#qrPanel{display:none}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-docs" viewBox="0 0 24 24"><path d="M7 5V4a2 2 0 0 1 2-2h7l5 5v10a2 2 0 0 1-2 2H8M16 2v5h5"/><rect x="3" y="6" width="13" height="16" rx="2"/><path d="M6.5 11h6m-6 4h6"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 12h8M8 16h6"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 5-5 4 4 4-5 5 5"/><circle cx="9" cy="8" r="1.7"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M2 9a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 11H4v10h16V11h-3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1 6M20 4v7h-7"/></symbol>
+<symbol id="i-remove" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6m-3-3h6"/></symbol>
+</svg>
+<header><div class="wrap between">
+<div class="brand"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3Q11 2 13 2H19Q21 2 21 4V11H28Q30 11 30 13V19Q30 21 28 21H21V28Q21 30 19 30H13Q11 30 11 28V21H4Q2 21 2 19V13Q2 11 4 11H11Z" fill="white"/><path d="M2 16h9l3-5 4 10 3-5h9" stroke="#7052e5" stroke-width="2.1"/></svg></span> SOAP Rápido <span class="aps">APS</span></div>
+<button id="phone"><svg aria-hidden="true"><use href="#i-phone"/></svg><span class="desktop">QR Code e instruções</span><span class="mobile">Como usar</span></button>
+</div></header>
+<main class="wrap">
+<div class="heading">
+<div><h1>TCLE em PDF</h1><p>Reúna as fotos do termo assinado em um único PDF.</p></div>
+<button id="qrOpen" aria-haspopup="dialog" aria-label="Ampliar QR Code para abrir o conversor no celular">
+<span><strong>Abrir no celular</strong><small>Aponte a câmera para o QR Code</small><span class="zoom"><svg aria-hidden="true"><use href="#i-zoom"/></svg>Ampliar código</span></span>
+<img id="qrSmall" alt="" width="123" height="123" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAzQAAAM0AQAAAABFCVraAAAD+0lEQVR42u3dSXLlKBAAUOjwXv8Gff/boRNkLTQwiO9ldaB+Wjg08iLMwukEkhzpbxz7P+nvHBwOh8PhcDgcDofD4XA4HA6Hw+FwOBwOh8PhcP5TJ4/HJ6WU9pxT2s877Zd7/8rXBvQPh8PhcDirOT/txVaaizMY2OI4i/teNA/2fJ1t5UsD+ofD4XA4nNWd4T//nD8pRZTzLKUtmgUPEaXNH8wa0D8cDofD4bzV2SLqSEM7tNCFC35vHA6Hw+H8T5wrIIgoKUVERM7/nuFCzvl84PfG4XA4HM6LnJ/h+pEO2ErK9ySEc/7BMeugpJT2z/H0lwb0D4fD4XA4S8cHe/7t1SNS6MOF5qz82oD+4XA4HA5nyfjg60yCaH5cEUA0EcWem1f0D4fD4XA4yzvHlIKIiHjMNtzaB3WaQXsW5xf1bPj2PIr+4XA4HA5ncef6o35kCHJdwXjOT/yc783mJ9bP1EficDgcDmf9/MG5QqHc2YCaTtgel+0X3VHfkz/gcDgcDmf9+KCNBWoiYBwoaO89ooft2yCD+IDD4XA4nIWcbn7i/rmLJ5euqnJXN/mckHi9nJt7XVP6h8PhcDicN+QPutTB/Ec8sgu1lVliQf6Aw+FwOJyl8wepSR0cWy61VZGu1MHnSg5cT2uyYXgl9A+Hw+FwOMvHB3GOG7QlDerRRgp1T8da+uAaUKiFk/QPh8PhcDiLOuP8xMduCl3pg9nihK8zGo0vcDgcDofzivzB5w4Dypg6GJ7mMe2QJrsz6B8Oh8PhcF6RP2gTBts8pzArc/D4TP1EDofD4XBeER8MwwhDQeVZ9aTZEof2ML7A4XA4HM4r4oNfgoRZVDCbf5AmtZXEBxwOh8PhrBkfPCool77Mwdcyic/QwPxEDofD4XBWdn6mMUNK9xrFa6FiXf0YzerHoxJCud6rUxjVP+BwOBwO52XxQU5bGRci1LoGtbhBW4J5bCD6ssz6h8PhcDicdeODcxnjERrEfVb6zRXuqkhfQoPzM/3D4XA4HM7q8cG1NVM8EwEppdRsyFTvpccWTnnyiv7hcDgcDmfV+CCPz+ogw1ABqQYTV+CQ+iDhWaBZ/3A4HA6Hs2R8MKua2G7SdM1AzOcWTmWMKOIODfQPh8PhcDiviQ9qEuGZCHgUVB5mL3ZRQYzpBP3D4XA4HM7C8cH86KYetHHEESm0GzrPEgv6h8PhcDicpZzv9ZGGjRTamkmz/Rdqe+VswP4LHA6Hw+G8JH8Qk8t8r2+sdQ3iHlDI/erHrH84HA6Hw3lV/mA4tknWoEsTzLZ9HHZnkD/gcDgcDmc9J8dfYXb9w+FwOBwOh8PhcDgcDofD4XA4HA6Hw+FwOBzOe50/XWJboi49w8EAAAAASUVORK5CYII=">
+</button>
+</div>
+<div class="grid">
+<section class="card pages" aria-labelledby="pagesTitle">
+<div class="row title"><svg aria-hidden="true"><use href="#i-docs"/></svg><h2 id="pagesTitle">Páginas do documento</h2><span class="count" id="count">0</span><button hidden id="clear">Limpar tudo</button></div>
+<ol id="list"></ol>
+<div id="drop">
+<div class="intro">
+<svg viewBox="0 0 180 126" class="art" aria-hidden="true">
+<ellipse cx="91" cy="112" rx="58" ry="6" stroke="none" fill="#ede9fc"/>
+<g transform="rotate(-11 75 67)" stroke="#9e90ea" stroke-width="1.6"><rect x="41" y="14" width="72" height="90" rx="8" fill="#e9e5ff"/><rect x="48" y="22" width="58" height="54" rx="4" stroke="none" fill="#c7bafc"/><path d="M48 65 64 49l12 11 13-19 17 20v15H48" fill="#a995f9" stroke="none"/></g>
+<g transform="rotate(9 105 69)" stroke="#7761dc" stroke-width="1.7"><rect x="68" y="20" width="72" height="89" rx="8" fill="white"/><rect x="75" y="27" width="58" height="58" rx="4" fill="#eeeaff" stroke="none"/><circle cx="91" cy="43" r="6" fill="#ffbc75" stroke="none"/>
+<path d="M75 69 89 54q3-3 6 0l25 31H79q-4 0-4-4Z" fill="#b3a2fa" stroke="none"/><path d="M83 85 111 49q3-4 6 0l16 19v13q0 4-4 4Z" fill="#7961df" stroke="none"/><path d="M77 94h34m-34 6h20" stroke="#c6bdf6" stroke-width="3"/></g>
+<path d="M142 9v14m-7-7h14M25 75v10m-5-5h10" stroke="#9f8dea" stroke-width="2.6"/><circle cx="156" cy="54" r="3" fill="#b4a4fa" stroke="none"/><circle cx="25" cy="34" r="2.5" fill="#c4b8ff" stroke="none"/>
+</svg>
+<h3><span class="desktop">Arraste suas fotos aqui</span><span class="mobile">Adicione as fotos do termo</span></h3>
+<p class="hint">Uma foto por página, na ordem que você escolher.</p>
+</div>
+<div class="actions">
+<button class="primary" id="choose"><svg aria-hidden="true"><use href="#i-photo"/></svg>Selecionar fotos</button>
+<button id="take"><svg aria-hidden="true"><use href="#i-cam"/></svg>Tirar foto</button>
+</div>
+<input type="file" accept="image/*" multiple id="gallery" hidden>
+<input type="file" accept="image/*" capture="environment" id="native" hidden>
+</div>
+<p id="note" role="status" aria-live="polite"></p>
+</section>
+<section class="card settings" aria-labelledby="fileTitle">
+<div class="row title"><svg aria-hidden="true"><use href="#i-doc"/></svg><h2 id="fileTitle">Arquivo PDF</h2></div>
+<label for="name">Nome do arquivo</label><div class="box"><input id="name" maxlength="90" autocomplete="off" spellcheck="false" value="TCLE" placeholder="TCLE"><span>.pdf</span></div>
+<fieldset id="qualities"><legend>Qualidade da imagem</legend>
+<div class="options">
+<label><input type="radio" name="quality" value="0"><span>Compacta</span></label>
+<label><input type="radio" name="quality" value="1" checked><span>Padrão</span></label>
+<label><input type="radio" name="quality" value="2"><span>Alta</span></label>
+</div><p id="info">Equilíbrio entre nitidez e tamanho do arquivo.</p></fieldset>
+<div class="meta"><div class="between">Formato da página<strong>A4</strong></div><div class="between">Tamanho do PDF<strong id="size" aria-live="polite">—</strong></div></div>
+<button class="full primary" id="save" disabled><svg aria-hidden="true"><use href="#i-save"/></svg>Baixar PDF</button>
+<button class="full" id="share" hidden><svg aria-hidden="true"><use href="#i-share"/></svg>Compartilhar PDF</button>
+</section>
+</div>
+<p class="privacy"><svg aria-hidden="true"><use href="#i-lock"/></svg>As fotos são processadas neste dispositivo. A página não envia arquivos a servidores.</p>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="between topline"><h2 id="guideTitle">Usar o celular</h2><button class="icon" aria-label="Fechar" data-close><svg><use href="#i-close"/></svg></button></div>
+<div id="qrPanel">
+<img id="qrLarge" width="287" height="287" alt="QR Code para abrir o conversor de TCLE no celular">
+<p>Aponte a câmera do celular para abrir o conversor. O código só abre a página. <b>Os arquivos ficam no aparelho em que você os criou.</b></p>
+</div>
+<p><b>Fotografar e anexar</b><br>Toque em “Tirar foto” para cada página. Confira as assinaturas, toque em “Baixar PDF” e anexe o arquivo ao prontuário.</p>
+<details><summary>Como passar o PDF para o computador?</summary>
+<p>Se aparecer “Compartilhar PDF”, escolha uma forma de transferência autorizada pela unidade e confira o destinatário. Você também pode transferir o arquivo baixado por cabo USB.</p>
+<p>Se o celular estiver configurado como webcam, clique em “Tirar foto” no computador e escolha a câmera do celular para criar o PDF diretamente no computador.</p></details>
+<details><summary>Como limpar o atendimento?</summary><p>Use “Limpar tudo”. Fotos na galeria, cópias de segurança e PDFs baixados ficam fora do controle da página.</p></details>
+</dialog>
+<dialog id="viewer" aria-labelledby="pageTitle"><div class="between topline"><h2 id="pageTitle">Página</h2><button class="icon" aria-label="Fechar" data-close><svg><use href="#i-close"/></svg></button></div><canvas id="sheet"></canvas></dialog>
+<dialog id="cam" aria-labelledby="camTitle">
+<div class="between topline"><h2 id="camTitle">Tirar foto</h2><button class="icon" aria-label="Fechar câmera" data-close><svg><use href="#i-close"/></svg></button></div>
+<select id="devices" aria-label="Selecionar câmera" hidden></select>
+<video id="video" autoplay muted playsinline></video>
+<p id="camStatus" role="status"></p>
+<div class="actions"><button id="alternative">Selecionar fotos</button><button class="primary" id="snap" disabled><svg><use href="#i-cam"/></svg>Capturar página</button></div>
+</dialog>
+<dialog id="reset" aria-labelledby="resetTitle">
+<div class="between"><h2 id="resetTitle">Limpar todas as páginas?</h2></div>
+<p>Isso remove o documento desta tela. As fotos originais e os PDFs baixados permanecem no dispositivo.</p>
+<div class="actions"><button data-close>Cancelar</button><button id="confirm">Limpar tudo</button></div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const downloads=new Set();
+const options = [
+  [1400,.72,'Arquivo menor. Confira os detalhes das assinaturas.'],
+  [2200,.86,'Equilíbrio entre nitidez e tamanho do arquivo.'],
+  [3200,.94,'Mais detalhes para textos pequenos e assinaturas.']
+];
+let pages = [], quality = 1, pdf = null, busy = false;
+function note(text='',error=false){
+  $('note').classList.toggle('error',error);
+  $('note').textContent=text;
+}
+function size(bytes){
+  const mb=bytes>=1048576;
+  return (bytes/(mb?1048576:1024)).toLocaleString('pt-BR',{maximumFractionDigits:mb?2:1})+(mb?' MB':' KB');
+}
+function fileName(){
+  const clean=$('name').value.replace(/[<>:"/\\|?*\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().replace(/(\.pdf)+$/i,'').replace(/^[. ]+|[. ]+$/g,'');
+  return (clean || 'TCLE')+'.pdf';
+}
+function lock(value){
+  busy=value;
+  for(const el of document.querySelectorAll('#choose,#take,#clear,#qualities,#list button,#share')){
+    if(value && !el.disabled){el.disabled=true;el.dataset.locked='yes'}
+    if(!value && el.dataset.locked){el.disabled=false;delete el.dataset.locked}
+  }
+  $('save').disabled=value || !pdf;
+  $('size').textContent=value?'…':pdf?size(pdf.size):'—';
+}
+function loadImage(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Imagem inválida'))};
+    img.src=url;
+  });
+}
+function jpeg(canvas,rate){
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+    if(blob && blob.type==='image/jpeg')resolve(blob);
+    else reject(new Error('Erro de conversão'));
+  },'image/jpeg',rate));
+}
+// Redesenhar cada foto remove metadados da câmera, como as coordenadas de GPS.
+async function prepare(source,q,angle=0){
+  if(!source.size || /svg|gif|video/i.test(source.type) || /\.(svgz?|gif)$/i.test(source.name||''))throw Error('Formato inválido');
+  const img=await loadImage(source), canvas=document.createElement('canvas');
+  const [limit,rate]=options[q], ratio=Math.min(1,limit/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));
+  const h=canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+  try{
+    const ctx=canvas.getContext('2d',{alpha:false});
+    ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img,0,0,w,h);
+    const image=await jpeg(canvas,rate);
+    const s=Math.min(1,170/Math.max(w,h));
+    canvas.width=Math.max(1,Math.round(w*s));canvas.height=Math.max(1,Math.round(h*s));
+    ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    return {source,image,w,h,angle,thumb:canvas.toDataURL('image/jpeg',.8)};
+  } finally {canvas.width=canvas.height=0;img.removeAttribute('src')}
+}
+async function addFiles(files){
+  const batch=Array.from(files);
+  if(busy || !batch.length)return;
+  let failed=0;
+  lock(true);
+  try{
+    for(const [i,file] of batch.entries()){
+      note('Preparando foto '+(i+1)+' de '+batch.length+'…');
+      try{pages.push(await prepare(file,quality))}catch{failed++}
+    }
+    render();
+    if(failed)note('Fotos não adicionadas ('+failed+'). Use imagens JPG, PNG ou WebP que o navegador consiga abrir.',true);
+  } finally {lock(false)}
+}
+$('qualities').onchange=async event=>{
+  if(busy)return;
+  const next=Number(event.target.value);
+  lock(true);
+  try{
+    const replacement=[];
+    for(const [i,p] of pages.entries()){
+      note('Ajustando qualidade da página '+(i+1)+'…');
+      replacement.push(await prepare(p.source,next,p.angle));
+    }
+    pages=replacement;quality=next;
+    $('info').textContent=options[quality][2];
+    render();
+  }catch{
+    document.querySelector('input[name=quality][value="'+quality+'"]').checked=true;
+    note('Não foi possível ajustar a qualidade. As fotos anteriores foram mantidas.',true);
+  }finally{lock(false)}
+};
+
+// PDF 1.4 simples. Cada página A4 contém um JPEG, sem cortes ou camadas de texto.
+// As posições dos objetos são contadas em bytes, inclusive para os dados binários.
+function makePdf(items){
+  const parts=[], offsets=[0]; let bytes=0;
+  function append(part){parts.push(part);bytes+=typeof part==='string'?part.length:part.size}
+  function obj(id){offsets[id]=bytes;append(id+' 0 obj\n')}
+  append('%PDF-1.4\n');
+  obj(1);append('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  obj(2);append('<< /Type /Pages /Count '+items.length+' /Kids ['+items.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>\nendobj\n');
+  items.forEach(({image,w,h,angle},i)=>{
+    const id=3+i*3, iw=angle%2?h:w, ih=angle%2?w:h;
+    const [W,H]=iw>ih?[841.89,595.28]:[595.28,841.89];
+    const scale=Math.min((W-24)/iw,(H-24)/ih), a=iw*scale,b=ih*scale;
+    const x=(W-a)/2,y=(H-b)/2;
+    const matrix=[[a,0,0,b,x,y],[0,-b,a,0,x,y+b],[-a,0,0,-b,x+a,y+b],[0,b,-a,0,x+a,y]][angle];
+    const draw='q\n'+matrix.map(n=>n.toFixed(4)).join(' ')+' cm\n/Foto Do\nQ\n';
+    obj(id);append('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Foto '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>\nendobj\n');
+    obj(id+1);append('<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+image.size+' >>\nstream\n');
+    append(image);append('\nendstream\nendobj\n');
+    obj(id+2);append('<< /Length '+draw.length+' >>\nstream\n'+draw+'endstream\nendobj\n');
+  });
+  const start=bytes;
+  append('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+  for(const offset of offsets.slice(1))append(String(offset).padStart(10,'0')+' 00000 n \n');
+  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+function action(icon,title,handler){
+  const b=document.createElement('button');
+  b.title=title;b.setAttribute('aria-label',title);
+  b.className='icon '+icon;
+  b.innerHTML='<svg aria-hidden="true"><use href="#i-'+icon+'"/></svg>';
+  b.onclick=handler;return b;
+}
+function move(i,j){
+  if(j<0||j>=pages.length)return;
+  [pages[i],pages[j]]=[pages[j],pages[i]];render();
+}
+function render(){
+  if(!pages.length){
+    for(const url of downloads)URL.revokeObjectURL(url);
+    downloads.clear();
+  }
+  note();$('list').replaceChildren();
+  $('count').textContent=pages.length;
+  $('clear').hidden=!pages.length;
+  $('drop').classList.toggle('small',!!pages.length);
+  pages.forEach((p,i)=>{
+    const row=document.createElement('li'), image=new Image(), text=document.createElement('div');
+    const n=i+1, caption='página '+n;
+    const thumb=action('zoom','Ampliar '+caption,()=>preview(p,n));
+    thumb.className='thumb';
+    image.alt='';image.src=p.thumb;image.style.transform='rotate('+(90*p.angle)+'deg) scale('+(p.angle%2 ? .78 : 1)+')';
+    thumb.prepend(image);
+    text.innerHTML='<b>Página '+n+'</b><small>'+size(p.image.size)+'</small>';
+    const tools=document.createElement('div');tools.className='tools';
+    const up=action('up','Subir '+caption,()=>move(i,i-1));
+    const down=action('down','Descer '+caption,()=>move(i,i+1));
+    up.disabled=i===0;down.disabled=n===pages.length;
+    tools.append(up,down,action('rotate','Girar '+caption,()=>{p.angle=(p.angle+1)%4;render()}),
+      action('remove','Remover '+caption,()=>{pages.splice(i,1);if(!pages.length)$('name').value='TCLE';render()}));
+    row.className='row';row.append(thumb,text,tools);$('list').append(row);
+  });
+  pdf=pages.length?makePdf(pages):null;
+  $('size').textContent=pdf?size(pdf.size):'—';$('save').disabled=!pdf;
+  $('share').hidden=true;
+  try{if(pdf && navigator.share && navigator.canShare?.({files:[new File([pdf],'TCLE.pdf',{type:pdf.type})]}))$('share').hidden=false}catch{}
+}
+async function preview(p,n){
+  $('pageTitle').textContent='Página '+n+' de '+pages.length;
+  const canvas=$('sheet');
+  $('viewer').showModal();
+  try{
+    const img=await loadImage(p.image);
+    if(!$('viewer').open)return;
+    canvas.width=p.angle%2?p.h:p.w;canvas.height=p.angle%2?p.w:p.h;
+    const ctx=canvas.getContext('2d');
+    ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(p.angle*Math.PI/2);
+    ctx.drawImage(img,-p.w/2,-p.h/2);
+  }catch{$('viewer').close();note('Falha ao abrir a prévia.',true)}
+}
+$('viewer').onclose=()=>{$('sheet').width=$('sheet').height=0};
+$('choose').onclick=()=>$('gallery').click();
+for(const id of ['native','gallery'])$(id).onchange=e=>{
+  const files=Array.from(e.target.files);e.target.value='';addFiles(files);
+};
+document.addEventListener('paste',event=>{
+  if(!document.querySelector('dialog[open]'))addFiles(event.clipboardData.files);
+});
+for(const event of ['dragover','drop'])document.addEventListener(event,e=>{
+  e.preventDefault();
+  if(busy || document.querySelector('dialog[open]'))return;
+  $('drop').classList.toggle('over',event==='dragover');
+  if(event==='drop')addFiles(e.dataTransfer.files);
+});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+$('clear').onclick=()=>$('reset').showModal();
+$('confirm').onclick=()=>{
+  pages=[];$('name').value='TCLE';$('reset').close();render();$('choose').focus();
+};
+$('qrLarge').src=$('qrSmall').src;
+$('phone').onclick=$('qrOpen').onclick=()=>{
+  $('guide').querySelectorAll('details').forEach(d=>d.open=false);
+  $('guide').showModal();
+  $('guide').scrollTop=0;
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('save').onclick=()=>{
+  if(!pdf || busy)return;
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(pdf);
+  a.href=url;a.download=fileName();document.body.append(a);a.click();a.remove();
+  downloads.add(url);
+  setTimeout(()=>{URL.revokeObjectURL(url);downloads.delete(url)},30000);
+  note('Confira o PDF antes de anexar. Ao terminar, use “Limpar tudo”.');
+};
+$('share').onclick=async()=>{
+  if(!pdf || busy)return;
+  try{await navigator.share({files:[new File([pdf],fileName(),{type:pdf.type})]})}
+  catch(e){if(e.name!=='AbortError')note('Não foi possível compartilhar. Use “Baixar PDF”.',true)}
+};
+
+// No celular, a captura nativa usa a câmera traseira. No computador,
+// a lista de câmeras inclui celulares que o sistema reconhece como webcam.
+let cameraVersion=0;
+const video=$('video'),cam=$('cam');
+function stopCamera(){
+  cameraVersion++;
+  video.srcObject?.getTracks().forEach(t=>t.stop());video.srcObject=null;$('snap').disabled=true;
+}
+async function startCamera(deviceId){
+  stopCamera();const request=cameraVersion;
+  $('camStatus').textContent='Permita o acesso à câmera para fotografar o termo.';
+  $('devices').hidden=true;video.hidden=true;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,video:{...(deviceId?{deviceId:{exact:deviceId}}:{facingMode:{ideal:'environment'}}),width:{ideal:3840},height:{ideal:2160}}
+    });
+    if(request!==cameraVersion || !cam.open){stream.getTracks().forEach(t=>t.stop());return}
+    video.srcObject=stream;video.hidden=false;await video.play();
+    if(request!==cameraVersion)return;
+    $('snap').disabled=false;
+    $('camStatus').textContent='Enquadre a folha inteira e confira se o texto está em foco.';
+    const track=stream.getVideoTracks()[0];
+    track.onended=()=>{if(request===cameraVersion){stopCamera();$('camStatus').textContent='Câmera desconectada. Feche e tente novamente.'}};
+    const inputs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    if(request!==cameraVersion)return;
+    $('devices').replaceChildren(...inputs.map((d,i)=>new Option(d.label||'Câmera '+(i+1),d.deviceId)));
+    $('devices').value=track.getSettings().deviceId||deviceId||inputs[0]?.deviceId;
+    $('devices').hidden=inputs.length<2;
+  }catch(e){
+    if(request!==cameraVersion)return;
+    stopCamera();video.hidden=true;
+    $('camStatus').textContent='Câmera indisponível. Confira as permissões do navegador ou selecione fotos já salvas. Para usar o celular como webcam, conecte-o ao computador antes de abrir a câmera.';
+  }
+}
+$('take').onclick=()=>{
+  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)){
+    $('native').click();return;
+  }
+  cam.showModal();startCamera();
+};
+$('devices').onchange=e=>startCamera(e.target.value);
+cam.onclose=stopCamera;
+$('alternative').onclick=()=>{cam.close();$('gallery').click()};
+$('snap').onclick=async()=>{
+  if(!video.videoWidth || !video.srcObject)return;
+  const frame=document.createElement('canvas');
+  frame.width=video.videoWidth;frame.height=video.videoHeight;
+  frame.getContext('2d').drawImage(video,0,0);
+  stopCamera();cam.close();
+  lock(true);
+  try{
+    const shot=await jpeg(frame,.98);
+    lock(false);await addFiles([shot]);
+  }catch{lock(false);note('Não foi possível capturar a página. Tente novamente.',true)}
+  finally{frame.width=frame.height=0}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden && cam.open){stopCamera();cam.close()}});
+window.addEventListener('pagehide',()=>{stopCamera();document.querySelectorAll('dialog[open]').forEach(d=>d.close());pages=[];$('name').value='TCLE';render()});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+</body>
+</html>
