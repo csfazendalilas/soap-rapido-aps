@@ -98,6 +98,11 @@ li.row{gap:7px;padding:8px;flex-wrap:wrap}.thumb{width:43px;height:56px}li b{fon
 #guide details p{margin-top:2px}
 @media(max-width:850px){#qrOpen{display:none}.heading{margin:24px 0 18px}}
 @media(max-width:600px){#qrPanel{display:none}}
+#resume::backdrop{background:#f4f4fb}
+#resume .actions{display:grid;grid-template-columns:1fr;gap:10px}
+#resume .actions button{width:100%}
+#resume p:last-of-type{font-size:13px}
+#list:not(:empty)+#drop .actions:after{content:"Adicione somente páginas do mesmo termo.";font-size:13px;color:var(--muted);flex-basis:100%}
 </style>
 </head>
 <body>
@@ -180,7 +185,7 @@ li.row{gap:7px;padding:8px;flex-wrap:wrap}.thumb{width:43px;height:56px}li b{fon
 <details><summary>Como passar o PDF para o computador?</summary>
 <p>Se aparecer “Compartilhar PDF”, escolha uma forma de transferência autorizada pela unidade e confira o destinatário. Você também pode transferir o arquivo baixado por cabo USB.</p>
 <p>Se o celular estiver configurado como webcam, clique em “Tirar foto” no computador e escolha a câmera do celular para criar o PDF diretamente no computador.</p></details>
-<details><summary>Como limpar o atendimento?</summary><p>Use “Limpar tudo”. Fotos na galeria, cópias de segurança e PDFs baixados ficam fora do controle da página.</p></details>
+<details><summary>Como limpar o atendimento?</summary><p>Use “Limpar tudo” ou “Limpar e iniciar novo termo” no aparelho em que fotografou. Fotos na galeria, cópias de segurança e PDFs baixados ficam fora do controle da página.</p></details>
 </dialog>
 <dialog id="viewer" aria-labelledby="pageTitle"><div class="between topline"><h2 id="pageTitle">Página</h2><button class="icon" aria-label="Fechar" data-close><svg><use href="#i-close"/></svg></button></div><canvas id="sheet"></canvas></dialog>
 <dialog id="cam" aria-labelledby="camTitle">
@@ -189,6 +194,15 @@ li.row{gap:7px;padding:8px;flex-wrap:wrap}.thumb{width:43px;height:56px}li b{fon
 <video id="video" autoplay muted playsinline></video>
 <p id="camStatus" role="status"></p>
 <div class="actions"><button id="alternative">Selecionar fotos</button><button class="primary" id="snap" disabled><svg><use href="#i-cam"/></svg>Capturar página</button></div>
+</dialog>
+<dialog id="resume" aria-labelledby="resumeTitle" aria-describedby="resumeHint">
+<h2 id="resumeTitle">Há um termo aberto</h2>
+<p id="resumeHint"></p>
+<p>Antes de começar outro atendimento, confira o PDF e limpe esta tela. As fotos da galeria e os PDFs baixados permanecem no aparelho.</p>
+<div class="actions">
+ <button id="continueDoc" autofocus>Continuar com este termo</button>
+ <button id="newDoc" class="primary">Limpar e iniciar novo termo</button>
+</div>
 </dialog>
 <dialog id="reset" aria-labelledby="resetTitle">
 <div class="between"><h2 id="resetTitle">Limpar todas as páginas?</h2></div>
@@ -205,6 +219,32 @@ const options = [
   [3200,.94,'Mais detalhes para textos pequenos e assinaturas.']
 ];
 let pages = [], quality = 1, pdf = null, busy = false;
+let choosing=false, guardPending=false;
+const resume=$('resume');
+// Nenhuma comunicação entre aparelhos. A proteção vale para esta aba.
+function protectDocument(){
+  if(busy){guardPending=true;return}
+  if(!pages.length||resume.open)return;
+  for(const modal of document.querySelectorAll('dialog[open]'))modal.close();
+  $('resumeHint').textContent=pages.length===1?'Há uma página neste termo.':'Há '+pages.length+' páginas neste termo.';
+  resume.showModal();
+}
+function clearDocument(){
+  pages=[];guardPending=false;choosing=false;
+  $('name').value='TCLE';
+  for(const modal of document.querySelectorAll('dialog[open]'))modal.close();
+  $('sheet').width=$('sheet').height=0;
+  render();
+  $('choose').focus();
+}
+resume.oncancel=e=>e.preventDefault();
+$('continueDoc').onclick=()=>resume.close();
+$('newDoc').onclick=clearDocument;
+function pickPhoto(id){
+  choosing=true;
+  $(id).click();
+}
+
 function note(text='',error=false){
   $('note').classList.toggle('error',error);
   $('note').textContent=text;
@@ -219,6 +259,7 @@ function fileName(){
 }
 function lock(value){
   busy=value;
+  if(!busy&&guardPending){guardPending=false;protectDocument()}
   for(const el of document.querySelectorAll('#choose,#take,#clear,#qualities,#list button,#share')){
     if(value && !el.disabled){el.disabled=true;el.dataset.locked='yes'}
     if(!value && el.dataset.locked){el.disabled=false;delete el.dataset.locked}
@@ -262,7 +303,7 @@ async function prepare(source,q,angle=0){
 }
 async function addFiles(files){
   const batch=Array.from(files);
-  if(busy || !batch.length)return;
+  if(busy || !batch.length || resume.open)return;
   let failed=0;
   lock(true);
   try{
@@ -375,8 +416,10 @@ async function preview(p,n){
   }catch{$('viewer').close();note('Falha ao abrir a prévia.',true)}
 }
 $('viewer').onclose=()=>{$('sheet').width=$('sheet').height=0};
-$('choose').onclick=()=>$('gallery').click();
+$('choose').onclick=()=>pickPhoto('gallery');
+for(const id of ['native','gallery'])$(id).oncancel=()=>{choosing=false};
 for(const id of ['native','gallery'])$(id).onchange=e=>{
+  choosing=false;
   const files=Array.from(e.target.files);e.target.value='';addFiles(files);
 };
 document.addEventListener('paste',event=>{
@@ -390,9 +433,7 @@ for(const event of ['dragover','drop'])document.addEventListener(event,e=>{
 });
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
 $('clear').onclick=()=>$('reset').showModal();
-$('confirm').onclick=()=>{
-  pages=[];$('name').value='TCLE';$('reset').close();render();$('choose').focus();
-};
+$('confirm').onclick=clearDocument;
 $('qrLarge').src=$('qrSmall').src;
 $('phone').onclick=$('qrOpen').onclick=()=>{
   $('guide').querySelectorAll('details').forEach(d=>d.open=false);
@@ -407,11 +448,15 @@ $('save').onclick=()=>{
   a.href=url;a.download=fileName();document.body.append(a);a.click();a.remove();
   downloads.add(url);
   setTimeout(()=>{URL.revokeObjectURL(url);downloads.delete(url)},30000);
-  note('Confira o PDF antes de anexar. Ao terminar, use “Limpar tudo”.');
+  protectDocument();
 };
 $('share').onclick=async()=>{
   if(!pdf || busy)return;
-  try{await navigator.share({files:[new File([pdf],fileName(),{type:pdf.type})]})}
+  try{
+    const original=pdf;
+    await navigator.share({files:[new File([pdf],fileName(),{type:pdf.type})]});
+    if(original===pdf)protectDocument();
+  }
   catch(e){if(e.name!=='AbortError')note('Não foi possível compartilhar. Use “Baixar PDF”.',true)}
 };
 
@@ -451,13 +496,13 @@ async function startCamera(deviceId){
 }
 $('take').onclick=()=>{
   if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)){
-    $('native').click();return;
+    pickPhoto('native');return;
   }
   cam.showModal();startCamera();
 };
 $('devices').onchange=e=>startCamera(e.target.value);
 cam.onclose=stopCamera;
-$('alternative').onclick=()=>{cam.close();$('gallery').click()};
+$('alternative').onclick=()=>{cam.close();pickPhoto('gallery')};
 $('snap').onclick=async()=>{
   if(!video.videoWidth || !video.srcObject)return;
   const frame=document.createElement('canvas');
@@ -471,8 +516,16 @@ $('snap').onclick=async()=>{
   }catch{lock(false);note('Não foi possível capturar a página. Tente novamente.',true)}
   finally{frame.width=frame.height=0}
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden && cam.open){stopCamera();cam.close()}});
-window.addEventListener('pagehide',()=>{stopCamera();document.querySelectorAll('dialog[open]').forEach(d=>d.close());pages=[];$('name').value='TCLE';render()});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    // Alguns navegadores não disparam cancel ao fechar a câmera nativa.
+    choosing=false;
+    return;
+  }
+  if(cam.open){stopCamera();cam.close()}
+  if(!choosing)protectDocument();
+});
+window.addEventListener('pagehide',()=>{stopCamera();clearDocument()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 </body>

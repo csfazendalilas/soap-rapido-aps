@@ -138,7 +138,7 @@ input,textarea{font-size:16px}.soap{gap:10px}.privacy{font-size:12px}
 .label{margin-bottom:8px}
 .additional{padding:14px 0;border-bottom:1px solid var(--line)}
 summary{cursor:pointer;color:var(--primary);font-weight:600}
-.additional[open]>summary{margin-bottom:10px}
+.additional h3{color:var(--primary);margin-bottom:12px}
 .dataFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dataFields .question:not([hidden])~.question:not([hidden]){margin-top:0}
 .dataFields .label{font-size:13px;margin-bottom:4px}
@@ -207,6 +207,18 @@ summary{cursor:pointer;color:var(--primary);font-weight:600}
 body:has(#tcleDialog[open]){overflow:hidden}
 @media(max-width:590px){header .status{display:none}#openTCLE{padding:9px;font-size:13px;gap:6px}}
 @media(max-width:369px){header .aps{display:none}#openTCLE{padding:8px 6px;font-size:12px}.brand{font-size:16px}}
+/* Avisos locais e confirmação antes da cópia */
+.chip:disabled,.chip:disabled:hover{color:#797989;cursor:not-allowed;background:#f5f5f8;border-color:#e8e8ef;box-shadow:none}
+.fieldAlert{color:#972f2c;font-size:13px;line-height:1.45;margin-top:7px;flex-basis:100%}
+.inline:has(.fieldAlert:not([hidden])){flex-wrap:wrap;gap:5px 10px}
+[data-field=expires] input[aria-invalid=true]{border-color:#da7167}
+#review.critical{background:#fff1ef;color:#8a2e27;border-left:3px solid #ce584e}
+#review>div+div{margin-top:5px}
+#confirm{width:min(460px,94vw);max-height:90dvh;overflow:auto}
+#confirm p{white-space:pre-line;overflow-wrap:anywhere;max-height:50dvh;overflow:auto}
+#confirm .actions{flex-wrap:wrap}
+#confirm .actions button{min-height:42px}
+@media(max-width:540px){#confirm{padding:18px}.additional .dataFields{gap:12px 9px}}
 </style>
 </head>
 <body spellcheck="false">
@@ -277,11 +289,11 @@ body:has(#tcleDialog[open]){overflow:hidden}
  </div>
  <p id="tcleHint">Aponte a câmera do celular para o QR Code e fotografe as páginas do termo no conversor.</p>
  <img width="246" height="246" alt="QR Code para abrir o conversor de TCLE no celular" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAzQAAAM0AQAAAABFCVraAAAD+0lEQVR42u3dSXLlKBAAUOjwXv8Gff/boRNkLTQwiO9ldaB+Wjg08iLMwukEkhzpbxz7P+nvHBwOh8PhcDgcDofD4XA4HA6Hw+FwOBwOh8PhcP5TJ4/HJ6WU9pxT2s877Zd7/8rXBvQPh8PhcDirOT/txVaaizMY2OI4i/teNA/2fJ1t5UsD+ofD4XA4nNWd4T//nD8pRZTzLKUtmgUPEaXNH8wa0D8cDofD4bzV2SLqSEM7tNCFC35vHA6Hw+H8T5wrIIgoKUVERM7/nuFCzvl84PfG4XA4HM6LnJ/h+pEO2ErK9ySEc/7BMeugpJT2z/H0lwb0D4fD4XA4S8cHe/7t1SNS6MOF5qz82oD+4XA4HA5nyfjg60yCaH5cEUA0EcWem1f0D4fD4XA4yzvHlIKIiHjMNtzaB3WaQXsW5xf1bPj2PIr+4XA4HA5ncef6o35kCHJdwXjOT/yc783mJ9bP1EficDgcDmf9/MG5QqHc2YCaTtgel+0X3VHfkz/gcDgcDmf9+KCNBWoiYBwoaO89ooft2yCD+IDD4XA4nIWcbn7i/rmLJ5euqnJXN/mckHi9nJt7XVP6h8PhcDicN+QPutTB/Ec8sgu1lVliQf6Aw+FwOJyl8wepSR0cWy61VZGu1MHnSg5cT2uyYXgl9A+Hw+FwOMvHB3GOG7QlDerRRgp1T8da+uAaUKiFk/QPh8PhcDiLOuP8xMduCl3pg9nihK8zGo0vcDgcDofzivzB5w4Dypg6GJ7mMe2QJrsz6B8Oh8PhcF6RP2gTBts8pzArc/D4TP1EDofD4XBeER8MwwhDQeVZ9aTZEof2ML7A4XA4HM4r4oNfgoRZVDCbf5AmtZXEBxwOh8PhrBkfPCool77Mwdcyic/QwPxEDofD4XBWdn6mMUNK9xrFa6FiXf0YzerHoxJCud6rUxjVP+BwOBwO52XxQU5bGRci1LoGtbhBW4J5bCD6ssz6h8PhcDicdeODcxnjERrEfVb6zRXuqkhfQoPzM/3D4XA4HM7q8cG1NVM8EwEppdRsyFTvpccWTnnyiv7hcDgcDmfV+CCPz+ogw1ABqQYTV+CQ+iDhWaBZ/3A4HA6Hs2R8MKua2G7SdM1AzOcWTmWMKOIODfQPh8PhcDiviQ9qEuGZCHgUVB5mL3ZRQYzpBP3D4XA4HM7C8cH86KYetHHEESm0GzrPEgv6h8PhcDicpZzv9ZGGjRTamkmz/Rdqe+VswP4LHA6Hw+G8JH8Qk8t8r2+sdQ3iHlDI/erHrH84HA6Hw3lV/mA4tknWoEsTzLZ9HHZnkD/gcDgcDmc9J8dfYXb9w+FwOBwOh8PhcDgcDofD4XA4HA6Hw+FwOBzOe50/XWJboi49w8EAAAAASUVORK5CYII=">
- <p id="tcleInfo" class="tcleInfo">O PDF fica no aparelho usado para criá-lo. O QR Code não transfere arquivos nem dados do atendimento.</p>
+ <p id="tcleInfo" class="tcleInfo">As fotos e o PDF ficam no aparelho usado. O QR Code só abre o conversor. Ao trocar de paciente, inicie um novo termo nesse aparelho.</p>
  <a href="tcle-pdf.html" target="_blank" rel="noopener noreferrer">Abrir conversor em nova aba <i data-icon="external"></i></a>
 </dialog>
-<dialog id="confirm">
- <h2></h2><p></p>
+<dialog id="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+ <h2 id="confirmTitle"></h2><p id="confirmText"></p>
  <div class="actions"><button class="outline" id="cancel">Cancelar</button><button class="primary" id="accept"></button></div>
 </dialog>
 <div id="toast" role="status"></div>
@@ -424,7 +436,7 @@ function mecInfo(box){
 const implantFields=[
  field('lot','Lote do implante','Lote',inserted),
  field('expires','Validade da embalagem','MM/AAAA ou DD/MM/AAAA',inserted),
- field('anesthetic','Anestésico utilizado','Nome, concentração, com ou sem vasoconstritor e volume',inserted)
+ field('anesthetic','Anestésico utilizado','Nome, concentração, com ou sem vasoconstritor e volume',a=>inserted(a)||!!a.anesthetic)
 ];
 const labelContra=['Gestação ou suspeita','Tromboembolismo venoso ativo','Tumor hepático atual ou prévio','Doença hepática grave com função ainda alterada','Meningioma atual ou prévio','Malignidade sensível a esteroides sexuais ou suspeita','Sangramento vaginal sem diagnóstico','Hipersensibilidade a componente do implante'];
 const moreHistory=[
@@ -472,7 +484,7 @@ const formPages=[
     multi:true,hint:'Abra os temas pertinentes. Os resultados incluem também as seleções da anamnese. Lista parcial para início do método.'}),
    ...mecGroups.slice(1).map(g=>choice(g.key,g.label,g.rows.map(r=>r[0]),{multi:g.multi,when:a=>selectedMec(a,g)})),
    choice('includeMec','Registro no SOAP',['Revisei e quero incluir as categorias no SOAP'],{when:a=>matches(a).some(r=>r[1]||r[2])})],
-  [choice('contra','Contraindicações identificadas?',yesNo),
+  [choice('contra','Contraindicações identificadas?',yesNo.slice()),
    choice('contraList','Contraindicações presentes ou suspeitas',labelContra,{multi:true,when:a=>a.contra==='Sim'}),
    detail('contraText','Outras contraindicações ou detalhes','Complemento livre','contra','Sim')],
   [choice('eligible','Elegibilidade para inserção',['Elegível','Não elegível','Em avaliação'],{hint:'Decisão do profissional de saúde após avaliação individual.'})],
@@ -490,9 +502,11 @@ const formPages=[
   [choice('technique','Técnica utilizada',['Habitual com PVPI','Modificada'],{when:inserted,
     hint:'Habitual confirma as duas marcações (8–10 cm do epicôndilo medial, 3–5 cm abaixo do sulco, sobre o tríceps, e guia 5 cm proximal), antissepsia com PVPI, campo estéril, anestesia local e inserção subdérmica com aplicador próprio.'}),
    field('techniqueText','Técnica modificada','Descreva a técnica e o antisséptico utilizado',a=>a.technique==='Modificada',3)],
-  [choice('events','Intercorrências',['Ausentes','Presentes'],{when:inserted}),
+  [choice('events','Intercorrências',['Ausentes','Presentes'],{when:a=>inserted(a)||!!a.events}),
    detail('eventsText','Intercorrências e conduta','Descreva o ocorrido','events','Presentes')],
   [choice('professional','Palpação pelo profissional de saúde',['Palpável','Não palpável','Não realizada'],{when:inserted}),
+   choice('location','Presença confirmada por outro método?',['Confirmada','Pendente'],{when:a=>inserted(a)&&a.professional==='Não palpável'}),
+   field('locationText','Método de confirmação','Exame e resultado',a=>a.location==='Confirmada'),
    choice('patient','Palpação pela paciente',['Palpável','Não palpável','Não realizada'],{when:inserted})],
   [choice('dressing','Curativo realizado',['Micropore, gaze e bandagem compressiva','Outro','Não realizado'],{when:inserted}),
    detail('dressingText','Outro curativo','Materiais utilizados','dressing')],
@@ -523,6 +537,7 @@ const join=items=>items.filter(Boolean).join(', ');
 
 // Bula brasileira de Implanon NXT, aprovada em 26/10/2026, itens 4 e 8.
 const implantDuration='Duração contraceptiva de até 5 anos a partir da inserção';
+const unconfirmed=a=>inserted(a)&&a.professional==='Não palpável'&&a.location!=='Confirmada';
 function implanonSOAP(a){
  const list=(items,other)=>{
   const values=(items||[]).map(v=>['Outro','Outras'].includes(v)?other:lower(v)).filter(Boolean);
@@ -574,11 +589,11 @@ function implanonSOAP(a){
  // Registrar somente o procedimento confirmado e as condições informadas.
  // A triagem não gera diagnóstico e a tentativa não equivale à inserção.
  const A=paragraph([
-  inserted(a)&&'Inserção de Implanon',
+  inserted(a)&&(unconfirmed(a)?'Procedimento de inserção de Implanon com implante não palpável':'Inserção de Implanon'),
   history('conditions','Comorbidades'),
   a.diagnoses
  ]);
- const pack=join([a.lot&&'lote '+a.lot,a.expires&&'validade da embalagem '+a.expires]);
+ const pack=join([a.lot&&'lote '+a.lot,parseDay(a.expires,true)!==null&&'validade da embalagem '+a.expires]);
  const site=[lower(a.arm),lower(a.dominance)].filter(Boolean).join(' ');
  const procedure=[
   binary(a.counsel,'Orientada sobre riscos, benefícios e efeitos adversos','Orientações sobre riscos, benefícios e efeitos adversos não realizadas'),
@@ -589,14 +604,15 @@ function implanonSOAP(a){
   if(a.technique==='Habitual com PVPI'){
    procedure.push('Marcação'+target+' sobre o tríceps, a 8–10 cm do epicôndilo medial e 3–5 cm abaixo do sulco bicipital-tricipital. Marcação guia 5 cm proximal ao ponto de inserção',
     'Antissepsia com PVPI, colocação de campo estéril e anestesia local'+(a.anesthetic?' com '+a.anesthetic:''),
-    'Inserção subdérmica do Implanon NXT com aplicador próprio');
+    unconfirmed(a)?'Aplicador próprio utilizado para inserção do Implanon NXT':'Inserção subdérmica do Implanon NXT com aplicador próprio');
   }else{
    if(a.anesthetic) procedure.push('Anestésico utilizado: '+a.anesthetic);
-   procedure.push('Inserção do Implanon NXT'+target+(a.technique==='Modificada'?' com técnica modificada'+(a.techniqueText?': '+a.techniqueText:''):''));
+   procedure.push((unconfirmed(a)?'Procedimento de inserção do Implanon NXT':'Inserção do Implanon NXT')+target+(a.technique==='Modificada'?' com técnica modificada'+(a.techniqueText?': '+a.techniqueText:''):''));
   }
   if(pack)procedure.push('Implante: '+pack);
  }
- if(inserted(a)&&a.events) procedure.push(a.events==='Ausentes'?'Sem intercorrências':'Intercorrências'+(a.eventsText?': '+a.eventsText:' presentes'));
+ if(!inserted(a)&&a.anesthetic)procedure.push('Anestésico utilizado: '+a.anesthetic);
+ if(a.events) procedure.push(a.events==='Ausentes'?'Sem intercorrências':'Intercorrências'+(a.eventsText?': '+a.eventsText:' presentes'));
  if(inserted(a)){
   const palpation=(value,who)=>{
    if(value==='Não realizada')return 'Palpação não realizada '+who;
@@ -605,6 +621,8 @@ function implanonSOAP(a){
   };
   if(a.professional && a.professional===a.patient) procedure.push(palpation(a.professional,'pelo profissional de saúde e pela paciente'));
   else procedure.push(palpation(a.professional,'pelo profissional de saúde'),palpation(a.patient,'pela paciente'));
+  if(a.location==='Confirmada')procedure.push('Presença do implante confirmada por outro método'+(a.locationText?' ('+a.locationText+')':''));
+  if(a.location==='Pendente')procedure.push('Confirmação da presença do implante pendente');
   if(a.dressing) procedure.push(a.dressing==='Não realizado'?'Curativo não realizado':'Curativo realizado'+(selected(a.dressing,a.dressingText)?' com '+selected(a.dressing,a.dressingText):''));
  }
  if(a.insertion==='Não realizada')procedure.push('Inserção do Implanon não realizada'+(a.why?': '+a.why:''));
@@ -612,7 +630,7 @@ function implanonSOAP(a){
  const O=[findings,paragraph(procedure)].filter(Boolean).join('\n');
  const plan=[];
  if(inserted(a)){
-  plan.push(implantDuration);
+  plan.push(unconfirmed(a)?implantDuration+', condicionada à confirmação da presença do implante':implantDuration);
   const advice=[];
   if(a.after==='Habituais')advice.push('retirada da bandagem após 24 horas','cuidados locais','alterações menstruais','sinais de alarme');
   if(a.after==='Outras')plan.push('Orientações pós-inserção realizadas'+(a.afterText?': '+a.afterText:''));
@@ -649,8 +667,27 @@ function syncSection(){
  openPage(Math.max(0,i),false);
 }
 window.addEventListener('scroll',syncSection,{passive:true});
-function choose(q,v){
+// Ao trocar o desfecho, manter os atos e intercorrências já informados.
+function choose(q,v,confirmed=false){
  const prev=answers[q.key];
+ if(!confirmed&&q.key==='insertion'&&prev){
+  const next=prev===v?undefined:v;
+  const fields=formPages[2].flat().filter(item=>!['insertion','counsel','consent','notes'].includes(item.key)&&answers[item.key]);
+  if(fields.length){
+   const draft={...answers,insertion:next};
+   const removed=[];
+   for(const field of fields){
+    if(field.when&&!field.when(draft)){
+     removed.push(field.title);
+     delete draft[field.key];
+    }
+   }
+   const message=removed.length?'Serão removidos os campos que não se aplicam ao novo desfecho: '+removed.join(', ')+'.':'Os dados já preenchidos serão mantidos.';
+   return ask('Alterar o desfecho?',message+' Revise os atos e as intercorrências que continuam registrados.','Alterar desfecho',()=>choose(q,v,true));
+  }
+ }
+ if(!confirmed&&q.key==='events'&&prev==='Presentes'&&(answers.eventsText||answers.eventKinds))
+  return ask('Retirar as intercorrências?','A descrição e a conduta dessa intercorrência serão apagadas.','Retirar registro',()=>choose(q,v,true));
  if(q.multi){
   const current=prev||[];
   const values=current.includes(v)?current.filter(item=>item!==v):
@@ -684,6 +721,7 @@ function renderDate(q,controls){
  trigger.innerHTML=icon('calendar');trigger.setAttribute('aria-label','Abrir calendário');
  trigger.hidden=!calendar.showPicker;
  trigger.onclick=()=>{
+  calendar.max=new Date(localDay()).toISOString().slice(0,10);
   calendar.value=(answers.dum||'').split('/').reverse().join('-');
   calendar.showPicker();
  };
@@ -694,11 +732,12 @@ function renderDate(q,controls){
   if(input.selectionStart===input.value.length){
    input.value=digits.replace(/^(\d{2})(\d)/,'$1/$2').replace(/^(\d{2}\/\d{2})(\d)/,'$1/$2');
   }
-  const [d,m,y]=input.value.split('/').map(Number);
-  const date=new Date(y,m-1,d);
-  const valid=/^\d{2}\/\d{2}\/\d{4}$/.test(input.value) && date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d;
+  const date=/^\d{2}\/\d{2}\/\d{4}$/.test(input.value)?parseDay(input.value):null;
+  const future=date!==null&&date>localDay();
+  const valid=date!==null&&!future;
   delete answers.pregnancy;delete answers.eligible;
   answers.dum=valid?input.value:undefined;
+  warning.textContent=future?'DUM futura. Confira a data.':'DUM inválida ou incompleta.';
   warning.hidden=!input.value||valid;
   input.setAttribute('aria-invalid',!warning.hidden);
   update();
@@ -746,6 +785,7 @@ function renderQuestion(q,parent){
  }
  q.buttons=(q.items||[]).map(v=>{
   const b=el('button',controls,'chip'+(['Outro','Outras'].includes(v)?' extra':''),v);
+  b.setAttribute('aria-label',v);
   b.onclick=()=>choose(q,v);return b;
  });
 }
@@ -762,9 +802,9 @@ function buildForm(){
  title.insertAdjacentHTML('afterbegin',icon(tabs[i].dataset.icon));
  page.forEach(group=>{
   if(group===moreHistory){
-   const details=el('details',panel,'additional');
-   el('summary',details,'','História obstétrica, sinais vitais e exame físico');
-   const data=el('div',details,'dataFields');
+   const exam=el('section',panel,'additional');
+   el('h3',exam,'','História obstétrica, sinais vitais e exame físico');
+   const data=el('div',exam,'dataFields');
    group.forEach(q=>renderQuestion(q,data));
    return;
   }
@@ -811,6 +851,7 @@ function update(){
   q.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',q.multi?!!value?.includes(q.items[i]):value===q.items[i]));
  }
  const results=matches(answers);
+ const flags=reviewChoices(answers,results);
  showRows($('conditionsResults'),results.filter(r=>commonRows.includes(r)||mecGroups[0].rows.includes(r)));
  showRows($('medsResults'),results.filter(r=>drugRows.includes(r)));
  showRows($('mecResults'),results);
@@ -822,39 +863,153 @@ function update(){
  });
  if(changed>=0&&document.activeElement?.closest('.panel'))focusPreview(changed);
  generated=parts.map((part,i)=>headings[i][0]+' – '+headings[i][1]+'\n'+part).join('\n\n').trim();
- const a=answers;
- const reminders=[];
- if(!$('dateWarning').hidden) reminders.push('DUM inválida ou incompleta. A data não foi incluída.');
- if((a.test==='Positivo'||a.symptoms==='Sim')&&(a.pregnancy==='Sim'||inserted(a)||a.eligible==='Elegível')) reminders.push('Revise os achados de gestação e a decisão clínica.');
- if(results.some(([,c,w])=>c>=3||w>=3)&&(inserted(a)||a.eligible==='Elegível'||a.contra==='Não'))reminders.push('Há categoria 3 ou 4 para início. Confira a avaliação clínica.');
- if(results.some(r=>!r[1]&&!r[2])) reminders.push('Há critérios sem detalhamento na avaliação.');
- if(a.conditions?.includes('Nega') && (a.lupus||a.liver||a.breast?.startsWith('Câncer de mama atual')||a.otherRisk?.includes('Epilepsia')||a.clot?.startsWith('TVP/TEP agudo')))reminders.push('Confira a negativa de comorbidades e as condições selecionadas.');
- const labelRisk=a.test==='Positivo'||a.breast==='Câncer de mama atual'||a.clot?.startsWith('TVP/TEP agudo')||
-   a.bleed?.startsWith('Sangramento vaginal inexplicado')||['Adenoma hepatocelular','Carcinoma hepatocelular','Hiperplasia nodular focal','Cirrose descompensada'].includes(a.liver);
- if(labelRisk&&a.contra!=='Sim')reminders.push('Confira as contraindicações da bula brasileira para o achado selecionado.');
- if(a.contra==='Sim'&&(a.eligible==='Elegível'||inserted(a))) reminders.push('Revise a contraindicação e a elegibilidade.');
- if(a.professional==='Não palpável'&&a.events==='Ausentes')reminders.push('Confira também o registro de intercorrências.');
- if(a.pregnancy==='Sim'&&!a.criteria?.some(v=>v!=='Outro'||a.criteriaText))reminders.push('Exclusão de gestação sem critério clínico informado.');
- if(a.criteria?.includes('Uso correto e consistente de método confiável')&&(a.adherence==='Irregular'||a.failure==='Sim'||a.method==='Nenhum'))reminders.push('Revise o uso consistente do método em relação à anamnese.');
- if(inserted(a)){
-  if(a.professional==='Não palpável')reminders.push('Implante não palpável. Revise a confirmação da localização e a contracepção de apoio. Registre a conduta.');
-  if(a.expires){
-   const parts=a.expires.split('/').map(Number);
-   const [day,month,year]=parts.length===2?[1,...parts]:parts;
-   const expiry=new Date(year,month-1,day);
-   if(!/^(?:\d{1,2}\/)?\d{1,2}\/\d{4}$/.test(a.expires)||expiry.getFullYear()!==year||expiry.getMonth()!==month-1||expiry.getDate()!==day)
-    reminders.push('Confira a validade da embalagem (MM/AAAA ou DD/MM/AAAA).');
-  }
-  if(a.consent==='Não')reminders.push('Inserção registrada sem TCLE assinado.');
-  if(a.after==='Habituais'&&a.dressing==='Não realizado') reminders.push('Confira a orientação sobre retirada da bandagem e o registro do curativo.');
-  if(a.eligible!=='Elegível'||a.pregnancy!=='Sim') reminders.push('Revise a elegibilidade e a exclusão de gestação na seção Avaliação.');
-  const missing=[!a.consent&&'TCLE',!a.arm&&'braço',!a.lot&&'lote',!a.expires&&'validade',!a.professional&&'palpação pelo profissional de saúde'].filter(Boolean);
-  if(missing.length)reminders.push('Sem registro de '+missing.join(', ')+'.');
-
- }
- $('review').textContent=reminders.join(' ');
+ showReview(answers,flags);
  syncExitWarning();
 }
+
+// Datas civis do aparelho, sem depender do fuso UTC ou do horário de verão.
+function localDay(){
+ const d=new Date();
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+}
+function parseDay(text,allowMonth=false){
+ if(!text)return null;
+ const monthOnly=allowMonth && /^\d{1,2}\/\d{4}$/.test(text);
+ if(!monthOnly&&!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(text))return null;
+ const [d,m,y]=(monthOnly?'1/'+text:text).split('/').map(Number);
+ const date=new Date(Date.UTC(y,m-1,d));
+ if(date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d)return null;
+ return monthOnly?Date.UTC(y,m,0):date.getTime();
+}
+
+// As regras não confirmam nenhuma resposta. Só impedem afirmações incompatíveis.
+let copyChecks=[];
+function reviewChoices(a,results){
+ const four=results.filter(([,cdc,oms])=>cdc===4||oms===4).map(r=>r[0]);
+ const three=results.filter(([,cdc,oms])=>cdc===3||oms===3).map(r=>r[0]);
+ const positive=a.test==='Positivo';
+ const risk=positive?'Teste de gravidez positivo':four.length?'Categoria 4 para início — '+four.join(', '):specificRisk(a);
+ const blocks={
+  pregnancy:['Sim',positive?'Teste positivo. Revise o resultado antes de confirmar a exclusão de gestação.':''],
+  contra:['Não',risk?risk+'. Confira as contraindicações.':''],
+  eligible:['Elegível',risk?risk+'. Revise o achado antes de marcar elegibilidade.':
+   a.contra==='Sim'?'Há contraindicação registrada. Revise a avaliação.':'']
+ };
+ extendBlocks(a,blocks);
+ for(const [key,[value,message]] of Object.entries(blocks)){
+  if(message&&a[key]===value)delete a[key];
+  const q=questions.find(item=>item.key===key);
+  const b=q.buttons[q.items.indexOf(value)];
+  b.disabled=!!message;
+  b.title=message;
+  b.setAttribute('aria-pressed',a[key]===value);
+  fieldMessage(q,message);
+ }
+ return {four,three,positive,risk,incomplete:results.some(([,c,w])=>!c&&!w)};
+}
+function fieldMessage(q,message){
+ if(!q.message||q.message.parentNode!==q.box){
+  q.message=el('p',q.box,'fieldAlert');
+  q.message.id='info-'+q.key;
+  q.box.setAttribute('aria-describedby',q.message.id);
+ }
+ q.message.hidden=!message;
+ q.message.textContent=message;
+}
+function dateChecks(a,critical){
+ const day=localDay();
+ const dum=parseDay(a.dum);
+ if(!$('dateWarning').hidden)critical.push($('dateWarning').textContent+' A DUM ficou fora do SOAP.');
+ if(dum!==null&&day-dum>7*86400000&&a.criteria?.some(v=>v.startsWith('Início da menstruação normal')))
+  critical.push('A DUM informada foi há mais de 7 dias. Confira o critério menstrual selecionado.');
+ const exp=parseDay(a.expires,true);
+ const message=!a.expires?'':exp===null?'Validade inválida. Use MM/AAAA ou DD/MM/AAAA. A data ficou fora do SOAP.':
+  exp<day?'Validade da embalagem vencida. Confira a data do procedimento.':'';
+ const q=questions.find(q=>q.key==='expires');
+ fieldMessage(q,message);
+ q.input.setAttribute('aria-invalid',!!message);
+ if(message)critical.push(message);
+}
+function showReview(a,flags){
+ const {four,three,positive,risk}=flags;
+ const critical=[],reminders=[];
+ if(positive)critical.push('Teste de gravidez positivo. Confira o resultado e a conduta registrada.');
+ if(four.length)critical.push('Categoria 4 para início — '+four.join(', ')+'. Risco inaceitável para o uso.');
+ if(three.length){
+  const notice='Categoria 3 para início — '+three.join(', ')+'. Os riscos geralmente superam os benefícios. Confira a avaliação individual.';
+  if(a.eligible==='Elegível'||inserted(a))critical.push(notice);
+  else reminders.push(notice);
+ }
+ if(!positive&&!four.length&&risk)critical.push(risk+'. Confira as contraindicações.');
+ if(a.symptoms==='Sim'&&(a.pregnancy==='Sim'||inserted(a)||a.eligible==='Elegível'))
+  critical.push('Há sinais ou sintomas de gestação. Revise a exclusão de gestação e a conduta.');
+ if(inserted(a)&&a.contra==='Sim')critical.push('Inserção e contraindicação registradas. Confira o ocorrido e a conduta.');
+ if(inserted(a)&&a.eligible==='Não elegível')critical.push('Inserção registrada apesar da avaliação de não elegibilidade.');
+ if(inserted(a)&&['Não','Inconclusivo'].includes(a.pregnancy))critical.push('Inserção registrada sem exclusão de gestação. Revise a conduta.');
+ if(inserted(a)&&a.consent==='Não')critical.push('Inserção registrada sem TCLE assinado.');
+ if(a.pregnancy==='Sim'&&!a.criteria?.some(v=>v!=='Outro'||a.criteriaText))reminders.push('Exclusão de gestação sem critério clínico informado.');
+ if(a.criteria?.includes('Uso correto e consistente de método confiável')&&(a.adherence==='Irregular'||a.failure==='Sim'||a.method==='Nenhum'))
+  critical.push('O critério de uso consistente diverge do método, da adesão ou das falhas informadas.');
+ if(flags.incomplete)reminders.push('Há critérios sem detalhamento na avaliação.');
+ dateChecks(a,critical);
+ procedureChecks(a,critical,reminders);
+ if(inserted(a)&&(!a.eligible||a.eligible==='Em avaliação'||!a.pregnancy))
+  reminders.push('Revise a elegibilidade e a exclusão de gestação na seção Avaliação.');
+ copyChecks=critical;
+ const review=$('review');
+ if(critical.length)review.scrollTop=0;
+ review.classList.toggle('critical',critical.length>0);
+ review.replaceChildren();
+ if(critical.length)el('strong',review,'','Revisar antes de copiar');
+ for(const text of critical)el('div',review,'',text);
+ if(reminders.length)el('div',review,'',reminders.join(' '));
+}
+
+function normalizeDrug(text){
+ return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-\s]+/g,' ');
+}
+function normalizedMeds(a){
+ return normalizeDrug(a.medsText||'');
+}
+// Interações. Apenas as opções da tabela MEC recebem categorias.
+// Uma menção em texto livre gera só um lembrete de conferência.
+function interactionNote(a){
+ if(a.meds!=='Em uso')return '';
+ const words=normalizedMeds(a);
+ const extra=words.match(/\b(carbamazepina|fenitoina|fenobarbital|topiramato|oxcarbazepina|primidona|barbituricos?|rifampicina|rifabutina|efavirenz|bosentana|felbamato|griseofulvina|hiperico|hypericum perforatum|erva de sao joao)\b/g)||[];
+ const names=[...(a.drugs||[])];
+ for(const drug of new Set(extra)){
+  if(!names.some(name=>normalizeDrug(name)===drug))names.push(drug);
+ }
+ if(!names.length)return '';
+ return 'Possível redução da eficácia do implante ('+names.join(', ')+'). Confirme o uso atual ou recente. Para indutores enzimáticos, confira a proteção não hormonal durante o uso e por 28 dias após a suspensão (bula, item 6).';
+}
+function specificRisk(a){
+ if(a.breast==='Câncer de mama atual'||a.clot?.startsWith('TVP/TEP agudo')||
+  a.bleed?.startsWith('Sangramento vaginal inexplicado')||['Adenoma hepatocelular','Carcinoma hepatocelular','Hiperplasia nodular focal','Cirrose descompensada'].includes(a.liver))
+  return 'Achado relevante para a bula do Implanon NXT (item 4)';
+ return '';
+}
+function extendBlocks(a,blocks){
+ blocks.additional=['Não',unconfirmed(a)?'Implante não palpável e presença ainda não confirmada. Confira a localização e a contracepção de apoio.':''];
+}
+function procedureChecks(a,critical,reminders){
+ const note=interactionNote(a);
+ if(note){
+  if(inserted(a)&&!unconfirmed(a))fieldMessage(questions.find(item=>item.key==='additional'),note);
+  if(inserted(a)||a.eligible==='Elegível')critical.push(note);
+  else reminders.push(note);
+ }
+ if(a.conditions?.includes('Nega')&&(a.lupus||a.liver||a.breast?.startsWith('Câncer de mama atual')||a.otherRisk?.includes('Epilepsia')||a.clot?.startsWith('TVP/TEP agudo')))reminders.push('Confira a negativa de comorbidades e as condições selecionadas.');
+ if(a.events==='Presentes'&&!a.eventsText)reminders.push('Registre a conduta diante da intercorrência.');
+ if(!inserted(a))return;
+ if(unconfirmed(a))critical.push('Implante não palpável. Confira a localização, o método de apoio e o registro da conduta.');
+ if(a.professional==='Não palpável'&&a.events==='Ausentes')reminders.push('Confira o registro de intercorrências.');
+ if(a.after==='Habituais'&&a.dressing==='Não realizado')reminders.push('Confira a orientação sobre retirada da bandagem e o curativo.');
+ const missing=[!a.consent&&'TCLE',!a.arm&&'braço',!a.lot&&'lote',!a.expires&&'validade',!a.professional&&'palpação pelo profissional de saúde'].filter(Boolean);
+ if(missing.length)reminders.push('Sem registro de '+missing.join(', ')+'.');
+}
+
 let timer;
 function toast(message){
  clearTimeout(timer); $('toast').textContent=message;
@@ -868,6 +1023,7 @@ function ask(title,description,action,callback){
  $('accept').onclick=()=>{d.close();callback()};
  $('cancel').onclick=()=>d.close();
  d.showModal();
+ d.querySelector('p').scrollTop=0;
 }
 function manualMode(on){
  editing=on;
@@ -886,8 +1042,10 @@ $('edit').onclick=()=>{
  manualMode(!editing);
 };
 function reset(next){
+ if($('confirm').open)$('confirm').close();
+ $('confirmText').textContent='';
+ $('accept').onclick=null;
  answers={};
- $('guide').open=true;
  guideChecks.forEach(box=>box.checked=false);
  manualMode(false);
  // Recriar os controles descarta também o histórico de desfazer de cada campo.
@@ -919,15 +1077,25 @@ $('closeTCLE').onclick=()=>$('tcleDialog').close();
 function requestReset(next){
  if(!hasEntry())return reset(next);
  ask(next?'Iniciar próxima paciente?':'Limpar atendimento?',
- 'Confira se o SOAP foi salvo no prontuário. As respostas, as marcações e as edições serão apagadas.',
+ 'Confira se o SOAP foi salvo no prontuário. As respostas, marcações e edições serão apagadas. Se usou o conversor, limpe o termo no aparelho em que fotografou.',
  next?'Próxima paciente':'Limpar',()=>reset(next));
 }
 $('next').onclick=()=>requestReset(true);
 $('clear').onclick=()=>requestReset(false);
-$('copy').onclick=async()=>{
+$('copy').onclick=()=>{
+ // Verificar as datas novamente se a consulta atravessou a meia-noite.
+ update();
  const text=editing?$('editor').value.trim():generated;
  if(!text || (!paragraphs.some(p=>!p.classList.contains('empty'))&&text===generated))
   return toast('Preencha o atendimento ou edite o SOAP antes de copiar.');
+ if(copyChecks.length){
+  const intro=editing?'Os avisos se baseiam no formulário. Confira também o texto editado.':'Confira os dados e registre a conduta quando necessário.';
+  return ask('Revisar antes de copiar',intro+'\n\n'+copyChecks.map(t=>'• '+t).join('\n\n'),'Revisei, copiar',copySoap);
+ }
+ copySoap();
+};
+async function copySoap(){
+ const text=editing?$('editor').value.trim():generated;
  try{
   await navigator.clipboard.writeText(text);
  }catch{
@@ -944,7 +1112,7 @@ $('copy').onclick=async()=>{
   }
  }
  toast('SOAP copiado!');
-};
+}
 $('jump').onclick=()=>$('preview').scrollIntoView();
 
 window.addEventListener('pagehide',()=>reset(false));
