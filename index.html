@@ -262,7 +262,7 @@ body:has(#tcleDialog[open]){overflow:hidden}
      <li><label><input type="checkbox" autocomplete="off"><span><strong>Marcar.</strong> Sobre o tríceps, a 8–10 cm do epicôndilo medial e 3–5 cm abaixo do sulco bicipital-tricipital. Marque a guia 5 cm em direção ao ombro.</span></label></li>
      <li><label><input type="checkbox" autocomplete="off"><span><strong>Inserir.</strong> Aplique PVPI e deixe secar. Coloque o campo estéril, anestesie e teste o efeito. Insira o implante no plano subdérmico conforme a bula.</span></label></li>
      <li><label><input type="checkbox" autocomplete="off"><span><strong>Confirmar e proteger.</strong> Aplique o adesivo. Palpe ambas as extremidades e peça à paciente que palpe. Cubra com gaze e atadura compressiva.<span class="alert">Se não for palpável, investigue a localização e oriente método não hormonal até a confirmação.</span></span></label></li>
-     <li><label><input type="checkbox" autocomplete="off"><span><strong>Finalizar.</strong> Descarte os perfurocortantes, higienize as mãos, registre o lote e entregue o cartão. Oriente cuidados, sinais de alarme, contracepção adicional se indicada e retorno.</span></label></li>
+     <li><label><input type="checkbox" autocomplete="off"><span><strong>Finalizar.</strong> Descarte os perfurocortantes e higienize as mãos. Preencha o cartão com braço, lote, data de inserção e data-limite de retirada. Assine, carimbe e entregue. Oriente cuidados, sinais de alarme, proteção adicional se indicada e retorno.</span></label></li>
     </ol>
    </details>
    <nav class="tabs" aria-label="Atalhos na mesma página">
@@ -289,7 +289,7 @@ body:has(#tcleDialog[open]){overflow:hidden}
  <section class="card between folder" aria-labelledby="folderTitle">
   <div>
    <h2 id="folderTitle">Implanon – Orientações para a paciente</h2>
-   <p id="folderInfo">Versão adaptada para 5 anos · PDF · 2&nbsp;páginas</p>
+   <p id="folderInfo">Versão adaptada · Até 5 anos · PDF · 2&nbsp;páginas</p>
   </div>
   <a id="folderImplanon" class="row next" data-icon="download" aria-describedby="folderInfo" href="folder-implanon-5-anos.pdf" download="folder-implanon-5-anos.pdf" target="_blank" rel="noopener noreferrer">Baixar folder</a>
  </section>
@@ -411,7 +411,7 @@ function matches(a){
 }
 function mecText(a){
  if(!a.includeMec)return '';
- const values=matches(a).filter(r=>r[1]||r[2]).map(([name,c,w])=>name+' (CDC '+(c??'sem categoria específica')+', OMS '+w+')');
+ const values=matches(a).filter(r=>r[1]||r[2]).map(([name,c,w])=>name+' (OMS '+w+', CDC '+(c??'sem categoria específica')+')');
  return values.length?'MEC para início do implante: '+values.join(' / '):'';
 }
 const levels=['Sem categoria específica','Sem restrição','Benefícios geralmente superam os riscos','Riscos geralmente superam os benefícios','Risco inaceitável para o uso'];
@@ -421,19 +421,19 @@ function showRows(node,rows){
  if(!rows.length)return;
  const table=el('table',node,'ratings');
  const head=el('tr',table);
- for(const label of ['Critério para início','CDC','OMS'])el('th',head,'',label);
+ for(const label of ['Critério para início','OMS','CDC'])el('th',head,'',label);
  const notes=new Set();
  for(const [name,c,w,note] of rows){
   const row=el('tr',table);
   el('td',row,'',name);
-  for(const cat of [c,w]){
+  for(const cat of [w,c]){
    const badge=el('span',el('td',row),'cat c'+cat,cat||'—');
    badge.title=levels[cat||0];
   }
   if(note)notes.add(note);
  }
  for(const level of [4,3]){
-  if(rows.some(r=>r[1]===level||r[2]===level))el('p',node,'caution c'+level,'Categoria '+level+' • '+levels[level]+'.');
+  if(rows.some(r=>r[2]===level))el('p',node,'caution c'+level,'OMS • Categoria '+level+' • '+levels[level]+'.');
  }
  for(const note of notes)el('p',node,'note',note);
 }
@@ -442,7 +442,7 @@ function mecInfo(box){
  el('summary',more,'','Como interpretar • fontes e limites');
  for(let n=1;n<=4;n++)el('p',more,'',n+' — '+levels[n]+'.');
  el('p',more,'','— indica critério incompleto ou sem categoria específica. A classificação é por condição. Não some categorias. Revise comorbidades associadas e interações. Texto livre não é classificado.');
- el('p',more,'','CDC, U.S. MEC 2024, apêndice C, Implant. OMS, Medical eligibility criteria for contraceptive use, 6ª ed., 2025, § 5.2, LNG/ETG implant. Apenas início. Exclusão de gestação conforme CDC U.S. SPR 2024, quadro 3.');
+ el('p',more,'','SUS • Nota Técnica Conjunta nº 198/2026 do Ministério da Saúde, item 6.1. Elegibilidade pela OMS, MEC 6ª ed., 2025, § 5.2, implante. CDC U.S. MEC 2024, apêndice C, para comparação. Triagem de gestação conforme CDC U.S. SPR 2024, quadro 3.');
  el('p',more,'','Os critérios de elegibilidade não substituem a bula brasileira nem o protocolo local. Confira a lista de contraindicações abaixo.');
 }
 
@@ -494,7 +494,7 @@ const formPages=[
    field('testText','Detalhes do teste','Tipo e data, se disponíveis',a=>['Positivo','Negativo'].includes(a.test))],
   [choice('pregnancy','Gestação excluída pelo profissional de saúde?',['Sim','Não','Inconclusivo'],{hint:'Confirme sua avaliação clínica independentemente do resultado do teste.'})],
   [choice('topics','Elegibilidade • implante de etonogestrel',mecGroups.slice(1).map(g=>g.label),{
-    multi:true,hint:'Abra os temas pertinentes. Os resultados incluem também as seleções da anamnese. Lista parcial para início do método.'}),
+    multi:true,hint:'SUS • Critérios da OMS para início do método. CDC para comparação. Lista parcial, incluindo as respostas da anamnese.'}),
    ...mecGroups.slice(1).map(g=>choice(g.key,g.label,g.rows.map(r=>r[0]),{multi:g.multi,when:a=>selectedMec(a,g)})),
    choice('includeMec','Registro no SOAP',['Revisei e quero incluir as categorias no SOAP'],{when:a=>matches(a).some(r=>r[1]||r[2])})],
   [choice('contra','Contraindicações identificadas?',yesNo.slice()),
@@ -518,7 +518,7 @@ const formPages=[
   [choice('events','Intercorrências',['Ausentes','Presentes'],{when:a=>inserted(a)||!!a.events}),
    detail('eventsText','Intercorrências e conduta','Descreva o ocorrido','events','Presentes')],
   [choice('professional','Palpação pelo profissional de saúde',['Palpável','Não palpável','Não realizada'],{when:inserted}),
-   choice('location','Presença confirmada por outro método?',['Confirmada','Pendente'],{when:a=>inserted(a)&&a.professional==='Não palpável'}),
+   choice('location','Presença confirmada por outro método?',['Confirmada','Pendente'],{when:needsLocationCheck}),
    field('locationText','Método de confirmação','Exame e resultado',a=>a.location==='Confirmada'),
    choice('patient','Palpação pela paciente',['Palpável','Não palpável','Não realizada'],{when:inserted})],
   [choice('dressing','Curativo realizado',['Micropore, gaze e bandagem compressiva','Outro','Não realizado'],{when:inserted}),
@@ -530,7 +530,7 @@ const formPages=[
    choice('follow','Retorno orientado',['2 semanas • presencial ou WhatsApp','30 dias','3 meses','Outro','Não orientado'],{when:inserted}),
    detail('followText','Retorno combinado','Prazo e modalidade','follow')],
   [choice('additional','Necessidade de contracepção adicional',yesNo,{when:inserted}),
-   choice('backup','Orientação realizada',['Preservativo por 7 dias','Preservativo por 10 dias','Outra'],{when:a=>a.additional==='Sim',hint:'Selecione apenas se orientado, conforme avaliação e protocolo local.'}),
+   choice('backup','Orientação realizada',['Preservativo por 7 dias','Outra'],{when:a=>a.additional==='Sim',hint:'Registre o período orientado. Para outros prazos ou métodos, selecione “Outra”.'}),
    detail('additionalText','Método e duração','Especifique o método e o período','backup','Outra')],
   [field('notes','Observações e conduta','Conduta, método alternativo ou acompanhamento, se pertinente',null,2)]
  ]
@@ -550,7 +550,10 @@ const join=items=>items.filter(Boolean).join(', ');
 
 // Bula brasileira de Implanon NXT, aprovada em 26/10/2026, itens 4 e 8.
 const implantDuration='Duração contraceptiva de até 5 anos a partir da inserção';
-const unconfirmed=a=>inserted(a)&&a.professional==='Não palpável'&&a.location!=='Confirmada';
+function needsLocationCheck(a){
+ return inserted(a)&&['Não palpável','Não realizada'].includes(a.professional);
+}
+const unconfirmed=a=>needsLocationCheck(a)&&a.location!=='Confirmada';
 function implanonSOAP(a){
  const list=(items,other)=>{
   const values=(items||[]).map(v=>['Outro','Outras'].includes(v)?other:lower(v)).filter(Boolean);
@@ -602,7 +605,7 @@ function implanonSOAP(a){
  // Registrar somente o procedimento confirmado e as condições informadas.
  // A triagem não gera diagnóstico e a tentativa não equivale à inserção.
  const A=paragraph([
-  inserted(a)&&(unconfirmed(a)?'Procedimento de inserção de Implanon com implante não palpável':'Inserção de Implanon'),
+  inserted(a)&&(unconfirmed(a)?'Procedimento de inserção de Implanon com '+(a.professional==='Não palpável'?'implante não palpável':'presença do implante a confirmar'):'Inserção de Implanon'),
   history('conditions','Comorbidades'),
   a.diagnoses
  ]);
@@ -719,6 +722,7 @@ function choose(q,v,confirmed=false){
  if(q.date) q.clearDate();
  if(q.key==='method') ['name','adherence','failure','failureText'].forEach(k=>delete answers[k]);
  if(q.key==='test') delete answers.testText;
+ if(q.key==='professional'){delete answers.location;delete answers.locationText}
  if(q.key==='cycle') {delete answers.interval;delete answers.intervalText}
  update();
 }
@@ -833,6 +837,9 @@ function buildForm(){
   if(key==='conditions'||key==='meds')el('div',container,'results').id=key+'Results';
  });
  if(i!==2)return;
+ const pec=el('p',panel,'hint','PEC • SIGTAP 03.01.04.017-6 · CIAP-2 W14. Confira o CID aplicável, braço, lote e validade. Anexe a etiqueta ao prontuário.');
+ pec.id='pecReminder';
+ pec.hidden=true;
  const go=el('button',panel,'outline go','Revisar SOAP');
  go.insertAdjacentHTML('beforeend',icon('arrow'));
  go.onclick=()=>$('preview').scrollIntoView();
@@ -862,6 +869,7 @@ function update(){
   q.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',q.multi?!!value?.includes(q.items[i]):value===q.items[i]));
  }
  const results=matches(answers);
+ $('pecReminder').hidden=!inserted(answers);
  const flags=reviewChoices(answers,results);
  showRows($('conditionsResults'),results.filter(r=>commonRows.includes(r)||mecGroups[0].rows.includes(r)));
  showRows($('medsResults'),results.filter(r=>drugRows.includes(r)));
@@ -896,8 +904,9 @@ function parseDay(text,allowMonth=false){
 // As regras não confirmam nenhuma resposta. Só impedem afirmações incompatíveis.
 let copyChecks=[];
 function reviewChoices(a,results){
- const four=results.filter(([,cdc,oms])=>cdc===4||oms===4).map(r=>r[0]);
- const three=results.filter(([,cdc,oms])=>cdc===3||oms===3).map(r=>r[0]);
+ // No SUS, a classificação da OMS orienta os alertas (NT Conjunta 198/2026, item 6.1).
+ const four=results.filter(([,,oms])=>oms===4).map(r=>r[0]);
+ const three=results.filter(([,,oms])=>oms===3).map(r=>r[0]);
  const positive=a.test==='Positivo';
  const risk=positive?'Teste de gravidez positivo':four.length?'Categoria 4 para início — '+four.join(', '):specificRisk(a);
  const blocks={
@@ -914,7 +923,7 @@ function reviewChoices(a,results){
   b.disabled=!!message;
   b.title=message;
   b.setAttribute('aria-pressed',a[key]===value);
-  fieldMessage(q,message);
+  if(key!=='additional')fieldMessage(q,message);
  }
  return {four,three,positive,risk,incomplete:results.some(([,c,w])=>!c&&!w)};
 }
@@ -945,9 +954,9 @@ function showReview(a,flags){
  const {four,three,positive,risk}=flags;
  const critical=[],reminders=[];
  if(positive)critical.push('Teste de gravidez positivo. Confira o resultado e a conduta registrada.');
- if(four.length)critical.push('Categoria 4 para início — '+four.join(', ')+'. Risco inaceitável para o uso.');
+ if(four.length)critical.push('OMS • Categoria 4 para início — '+four.join(', ')+'. Risco inaceitável para o uso.');
  if(three.length){
-  const notice='Categoria 3 para início — '+three.join(', ')+'. Os riscos geralmente superam os benefícios. Confira a avaliação individual.';
+  const notice='OMS • Categoria 3 para início — '+three.join(', ')+'. Os riscos geralmente superam os benefícios. Confira a avaliação individual.';
   if(a.eligible==='Elegível'||inserted(a))critical.push(notice);
   else reminders.push(notice);
  }
@@ -1001,20 +1010,46 @@ function specificRisk(a){
   return 'Achado relevante para a bula do Implanon NXT (item 4)';
  return '';
 }
+function locationWarning(a){
+ if(!unconfirmed(a))return '';
+ const reason=a.professional==='Não palpável'?'Implante não palpável.':'Palpação profissional não realizada.';
+ return reason+' Verifique a presença do implante. Até a confirmação, oriente método não hormonal.';
+}
 function extendBlocks(a,blocks){
- blocks.additional=['Não',unconfirmed(a)?'Implante não palpável e presença ainda não confirmada. Confira a localização e a contracepção de apoio.':''];
+ blocks.additional=['Não',locationWarning(a)];
+}
+// A DUM não define a indicação sozinha. Bula brasileira, item 8, início sem método hormonal.
+function startWarning(a){
+ if(!inserted(a)||a.test==='Positivo'||a.puerp||a.cycle==='Amenorreia'||
+    a.criteria?.some(s=>/abortamento|pós-parto/i.test(s))||
+    (a.method&&!['Nenhum','Preservativo'].includes(a.method)))return '';
+ const dum=parseDay(a.dum);
+ if(dum===null)return '';
+ const day=1+(localDay()-dum)/86400000;
+ if(day<=5)return '';
+ const timing=day<=7?'O critério de até 7 dias avalia gestação. ':'';
+ return 'Hoje é o '+day+'º dia pela DUM. '+timing+'Se o ciclo é espontâneo e não houve uso hormonal no último mês, a bula orienta barreira por 7 dias ao iniciar após o 5º dia.';
 }
 function procedureChecks(a,critical,reminders){
+ const recent=a.sex==='Há até 5 dias'&&a.test!=='Positivo';
+ const emergency=recent?'Avalie contracepção de emergência. O implante não protege relações anteriores e um teste negativo pode não detectar uma gestação recente.':'';
+ fieldMessage(questions.find(q=>q.key==='sex'),emergency);
+ if(emergency)reminders.push(emergency);
  const note=interactionNote(a);
+ const location=locationWarning(a);
+ const timing=!location&&!note&&a.additional!=='Sim'?startWarning(a):'';
+ const conflict=note&&a.additional==='Não'?'Confira a opção “Não” para contracepção adicional. ':'';
+ const support=[location,note&&conflict+note,timing].filter(Boolean);
+ fieldMessage(questions.find(q=>q.key==='additional'),inserted(a)?support.join(' '):'');
  if(note){
-  if(inserted(a)&&!unconfirmed(a))fieldMessage(questions.find(item=>item.key==='additional'),note);
-  if(inserted(a)||a.eligible==='Elegível')critical.push(note);
+  if(inserted(a)||a.eligible==='Elegível')critical.push(conflict+note);
   else reminders.push(note);
  }
  if(a.conditions?.includes('Nega')&&(a.lupus||a.liver||a.breast?.startsWith('Câncer de mama atual')||a.otherRisk?.includes('Epilepsia')||a.clot?.startsWith('TVP/TEP agudo')))reminders.push('Confira a negativa de comorbidades e as condições selecionadas.');
  if(a.events==='Presentes'&&!a.eventsText)reminders.push('Registre a conduta diante da intercorrência.');
  if(!inserted(a))return;
- if(unconfirmed(a))critical.push('Implante não palpável. Confira a localização, o método de apoio e o registro da conduta.');
+ if(location)critical.push(location);
+ if(timing&&a.additional==='Não')critical.push(timing);
  if(a.professional==='Não palpável'&&a.events==='Ausentes')reminders.push('Confira o registro de intercorrências.');
  if(a.after==='Habituais'&&a.dressing==='Não realizado')reminders.push('Confira a orientação sobre retirada da bandagem e o curativo.');
  const missing=[!a.consent&&'TCLE',!a.arm&&'braço',!a.lot&&'lote',!a.expires&&'validade',!a.professional&&'palpação pelo profissional de saúde'].filter(Boolean);
