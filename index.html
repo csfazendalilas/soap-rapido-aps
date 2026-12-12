@@ -224,6 +224,13 @@ body:has(#tcleDialog[open]){overflow:hidden}
 #confirm .actions{flex-wrap:wrap}
 #confirm .actions button{min-height:42px}
 @media(max-width:540px){#confirm{padding:18px}.additional .dataFields{gap:12px 9px}}
+[data-field=parity] .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.obCount{position:relative;display:flex;align-items:center}
+.obCount span{position:absolute;left:7px;color:var(--primary);font-weight:600;font-size:13px}
+.obCount input{padding-inline:20px 2px;text-align:center}
+@media(max-width:1080px) and (min-width:821px),(max-width:590px){
+ .dataFields :is([data-field=parity],[data-field=flow]){grid-column:1/-1}
+}
 </style>
 </head>
 <body spellcheck="false">
@@ -453,7 +460,7 @@ const implantFields=[
 ];
 const labelContra=['Gestação ou suspeita','Tromboembolismo venoso ativo','Tumor hepático atual ou prévio','Doença hepática grave com função ainda alterada','Meningioma atual ou prévio','Malignidade sensível a esteroides sexuais ou suspeita','Sangramento vaginal sem diagnóstico','Hipersensibilidade a componente do implante'];
 const moreHistory=[
- field('parity','História obstétrica','G / P / C / A'),
+ field('parity','História obstétrica',''),
  field('flow','Duração do fluxo','Ex.: 5 dias'),
  field('pa','PA (mmHg)','Ex.: 120/80'),
  field('fc','FC (bpm)','Frequência'),
@@ -587,7 +594,7 @@ function implanonSOAP(a){
   history('allergy','Alergias'),denials&&'Nega '+denials,a.history
  ]);
  const findings=paragraph([
-  join([a.pa&&'PA '+a.pa+' mmHg',a.fc&&'FC '+a.fc+' bpm',a.weight&&'Peso '+a.weight+' kg',a.bmi&&'IMC '+a.bmi+' kg/m²']),
+  join([validPressure(a.pa)&&'PA '+a.pa+' mmHg',a.fc&&'FC '+a.fc+' bpm',a.weight&&'Peso '+a.weight+' kg',a.bmi&&'IMC '+a.bmi+' kg/m²']),
   a.exam&&'Exame físico: '+a.exam,
   a.test && 'Teste de gravidez '+lower(a.test)+(a.testText?' ('+a.testText+')':'')]);
  const screening=paragraph([
@@ -768,6 +775,42 @@ function renderDate(q,controls){
   input.value='';calendar.value='';warning.hidden=true;input.removeAttribute('aria-invalid');
  };
 }
+function renderParity(q,controls){
+ const fields=[...'GPCA'].map((letter,i)=>{
+  const label=el('label',controls,'obCount');
+  el('span',label,'',letter);
+  const input=el('input',label);
+  input.inputMode='numeric';
+  input.autocomplete='off';
+  input.maxLength=2;
+  input.enterKeyHint='next';
+  input.setAttribute('aria-label',letter+' · '+['Gestações','Partos','Cesáreas','Abortos'][i]);
+  input.oninput=()=>{
+   input.value=input.value.replace(/\D/g,'');
+   answers.parity=fields.map((f,j)=>f.value?'GPCA'[j]+f.value:'').filter(Boolean).join(' ')||undefined;
+   update();
+  };
+  input.onkeydown=e=>{
+   if(e.key==='Enter'){
+    e.preventDefault();
+    (fields[i+1]||questions.find(item=>['flow','pa'].includes(item.key)&&!item.box.hidden).input).focus();
+   }
+  };
+  return input;
+ });
+}
+// Aceita a barra digitada e separa automaticamente leituras como 9060, 12080 e 160100.
+function formatPressure(input){
+ const value=input.value.trim();
+ if(/^\d{4,6}$/.test(value)){
+  const split=value.length===4?2:3;
+  if(value.length!==4||Number(value.slice(0,2))>=30)
+   input.value=value.slice(0,split)+'/'+value.slice(split);
+ }
+}
+function validPressure(value){
+ return /^\d{2,3}\/\d{2,3}$/.test(value);
+}
 function renderQuestion(q,parent){
  questions.push(q);
  const box=q.box=el('div',parent,'question');
@@ -785,7 +828,8 @@ function renderQuestion(q,parent){
   el('p',info,'','Implanon NXT • Bula profissional, item 4, aprovada pela Anvisa em 26/10/2026. Confira as contraindicações mesmo quando a categoria MEC for 1 ou 2.');
  }
  const controls=el('div',box,'chips');
- if(q.date)renderDate(q,controls);
+ if(q.key==='parity')renderParity(q,controls);
+ else if(q.date)renderDate(q,controls);
  else if(!q.items){
   const input=q.input=el(q.rows?'textarea':'input',controls);
   input.setAttribute('aria-label',q.title);
@@ -793,7 +837,9 @@ function renderQuestion(q,parent){
 
   if(q.rows)input.rows=q.rows;
   input.placeholder=q.placeholder||'';
+  if(q.key==='pa')input.inputMode='numeric';
   input.oninput=()=>{
+   if(q.key==='pa')formatPressure(input);
    if(['criteriaText','methodText','failureText','sexText'].includes(q.key))delete answers.pregnancy;
    if(['criteriaText','methodText','failureText','sexText','contraText','conditionsText','medsText','allergyText'].includes(q.key))delete answers.eligible;
    answers[q.key]=input.value.trim()||undefined;
@@ -953,6 +999,11 @@ function dateChecks(a,critical){
 function showReview(a,flags){
  const {four,three,positive,risk}=flags;
  const critical=[],reminders=[];
+ const invalidPA=a.pa&&!validPressure(a.pa);
+ const pressure=questions.find(q=>q.key==='pa');
+ fieldMessage(pressure,invalidPA?'Confira a PA. Ex.: 120/80.':'');
+ pressure.input.setAttribute('aria-invalid',invalidPA?'true':'false');
+ if(invalidPA)critical.push('PA incompleta ou inválida. O valor ficou fora do SOAP.');
  if(positive)critical.push('Teste de gravidez positivo. Confira o resultado e a conduta registrada.');
  if(four.length)critical.push('OMS • Categoria 4 para início — '+four.join(', ')+'. Risco inaceitável para o uso.');
  if(three.length){
