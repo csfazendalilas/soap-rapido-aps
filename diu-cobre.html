@@ -541,10 +541,10 @@ const formPages=[
 
 // Modelos textuais do SOAP — editar aqui para revisar a redação clínica.
 const headings=[
- ['S','Subjetivo','Anamnese e triagem clínica'],
- ['O','Objetivo','Exame físico, testes e procedimentos'],
- ['A','Avaliação','Diagnósticos, comorbidades e procedimento'],
- ['P','Plano','Orientações e acompanhamento']
+ ['S.','Subjetivo','Anamnese e triagem clínica'],
+ ['O.','Objetivo','Exame físico, testes e procedimentos'],
+ ['A.','Avaliação','Diagnósticos, comorbidades e procedimento'],
+ ['P.','Plano','Orientações e acompanhamento']
 ];
 const lower=s=>s?s[0].toLowerCase()+s.slice(1):'';
 const sentence=s=>s && (/[.!?]$/.test(s)?s:s+'.');
@@ -843,10 +843,8 @@ function buildForm(){
 }
 const paragraphs=headings.map(([letter,title])=>{
  const row=el('div',$('sections'),'soap');
- el('div',row,'badge',letter);
- const body=el('div',row);
- el('h3',body,'',title);
- return el('p',body);
+ el('h3',row,'badge',letter).setAttribute('aria-label',title);
+ return el('p',row);
 });
 // O painel de procedimento alimenta tanto o Objetivo quanto o Plano.
 function focusPreview(index){
@@ -877,7 +875,7 @@ function update(){
   p.classList.toggle('empty',!parts[i]);
  });
  if(changed>=0&&document.activeElement?.closest('.panel'))focusPreview(changed);
- generated=parts.map((part,i)=>headings[i][0]+' – '+headings[i][1]+'\n'+part).join('\n\n').trim();
+ generated=parts.map((part,i)=>headings[i][0]+'\n'+part).join('\n\n').trim();
  showReview(answers,flags);
  syncExitWarning();
 }
