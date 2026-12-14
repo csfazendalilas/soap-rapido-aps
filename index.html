@@ -231,6 +231,14 @@ body:has(#tcleDialog[open]){overflow:hidden}
 @media(max-width:1080px) and (min-width:821px),(max-width:590px){
  .dataFields :is([data-field=parity],[data-field=flow]){grid-column:1/-1}
 }
+/* Uma confirmação para a rotina e edição individual quando necessário. */
+#routineAdvice{display:flex;align-items:center;gap:10px;min-height:42px;color:var(--primary);font-weight:600;line-height:1.35}
+#routineAdvice:before{content:"";flex:none;width:16px;height:16px;display:grid;place-items:center;border:1px solid #aa9de8;border-radius:5px;font-size:13px}
+#routineAdvice[aria-pressed=true]:before{content:"✓";color:white;background:var(--primary);border-color:var(--primary)}
+#routineHint{margin:8px 0 4px;line-height:1.45}
+#adjustAdvice summary{font-size:13px;width:fit-content;padding:5px 0}
+#adjustAdvice[open] summary{margin-bottom:9px}
+#adjustAdvice summary:focus-visible{outline:3px solid #cfc7ff;outline-offset:1px}
 </style>
 </head>
 <body spellcheck="false">
@@ -468,6 +476,8 @@ const moreHistory=[
  field('bmi','IMC (kg/m²)','IMC aferido'),
  field('exam','Exame físico','Achados relevantes',null,2)
 ];
+const routineExtras=['Curativo seco por 72 h','Evitar esforço por 48 h','Autopalpação','Prevenção de IST','Retorno se intercorrências'];
+const routineHint='Riscos, benefícios e efeitos adversos. Cuidados locais, retirada da bandagem em 24 h, curativo seco por 72 h, evitar esforço por 48 h, autopalpação, alterações menstruais, prevenção de IST com preservativo, sinais de alarme e retorno se houver intercorrências.';
 const formPages=[
  [
   [choice('reason','Motivo da escolha do Implanon',['Praticidade','Longa duração','Esquecimento da pílula','Outro'],{multi:true}),
@@ -512,7 +522,6 @@ const formPages=[
    field('diagnoses','Outros diagnósticos (A)','Além das comorbidades já selecionadas')]
  ],
  [
-  [choice('counsel','Orientações sobre riscos, benefícios e efeitos adversos realizadas?',yesNo)],
   [choice('consent','TCLE assinado?',yesNo)],
   [choice('insertion','Inserção do implante',['Realizada','Não realizada']),
    detail('why','Motivo da não realização','Motivo ou intercorrência durante a tentativa','insertion','Não realizada')],
@@ -531,10 +540,11 @@ const formPages=[
   [choice('dressing','Curativo realizado',['Micropore, gaze e bandagem compressiva','Outro','Não realizado'],{when:inserted}),
    detail('dressingText','Outro curativo','Materiais utilizados','dressing')],
   [choice('card','Cartão da usuária entregue?',yesNo,{when:inserted})],
-  [choice('after','Orientações pós-inserção realizadas',['Habituais','Outras','Não realizadas'],{when:inserted,hint:'Habituais incluem retirada da bandagem após 24 h, cuidados locais, alterações menstruais e sinais de alarme.'}),
+  [choice('counsel','Orientações sobre riscos, benefícios e efeitos adversos realizadas?',yesNo),
+   choice('after','Orientações pós-inserção realizadas',['Habituais','Outras','Não realizadas'],{when:inserted,hint:'Habituais incluem retirada da bandagem após 24 h, cuidados locais, alterações menstruais e sinais de alarme.'}),
    detail('afterText','Orientações fornecidas','Descreva as orientações','after','Outras'),
-   choice('extras','Outras orientações confirmadas',['Curativo seco por 72 h','Evitar esforço por 48 h','Autopalpação','Prevenção de IST','Retorno se intercorrências'],{multi:true,when:a=>inserted(a)&&['Habituais','Outras'].includes(a.after)}),
-   choice('follow','Retorno orientado',['2 semanas • presencial ou WhatsApp','30 dias','3 meses','Outro','Não orientado'],{when:inserted}),
+   choice('extras','Outras orientações confirmadas',routineExtras,{multi:true,when:a=>inserted(a)&&['Habituais','Outras'].includes(a.after)})],
+  [choice('follow','Retorno orientado',['2 semanas • presencial ou WhatsApp','30 dias','3 meses','Outro','Não orientado'],{when:inserted}),
    detail('followText','Retorno combinado','Prazo e modalidade','follow')],
   [choice('additional','Necessidade de contracepção adicional',yesNo,{when:inserted}),
    choice('backup','Orientação realizada',['Preservativo por 7 dias','Outra'],{when:a=>a.additional==='Sim',hint:'Registre o período orientado. Para outros prazos ou métodos, selecione “Outra”.'}),
@@ -654,12 +664,21 @@ function implanonSOAP(a){
  const plan=[];
  if(inserted(a)){
   plan.push(unconfirmed(a)?implantDuration+', condicionada à confirmação da presença do implante':implantDuration);
-  const advice=[];
-  if(a.after==='Habituais')advice.push('retirada da bandagem após 24 horas','cuidados locais','alterações menstruais','sinais de alarme');
+  const care=[],advice=[];
+  if(a.after==='Habituais'){
+   care.push('retirar a bandagem compressiva após 24 horas');
+   advice.push('cuidados locais','alterações menstruais','sinais de alarme');
+  }
   if(a.after==='Outras')plan.push('Orientações pós-inserção realizadas'+(a.afterText?': '+a.afterText:''));
   if(a.after==='Não realizadas')plan.push('Orientações pós-inserção não realizadas');
-  if(a.extras)advice.push(...a.extras);
-  if(advice.length)plan.push('Orientada sobre '+list(advice));
+  const extras=a.extras||[];
+  if(extras.includes('Curativo seco por 72 h'))care.push('manter o curativo seco por 72 horas');
+  if(extras.includes('Evitar esforço por 48 h'))care.push('evitar esforço com o braço por 48 horas');
+  if(extras.includes('Autopalpação'))advice.push('autopalpação do implante');
+  if(extras.includes('Prevenção de IST'))advice.push('prevenção de IST com preservativo');
+  if(care.length)plan.push('Orientada a '+list(care));
+  if(advice.length)plan.push('Orientações sobre '+list(advice));
+  if(extras.includes('Retorno se intercorrências'))plan.push('Orientada a procurar atendimento em caso de intercorrências');
   const backup=a.backup==='Outra'?a.additionalText:lower(a.backup);
   plan.push(binary(a.additional,'Necessária contracepção adicional'+(backup?'. Orientado uso de '+backup:''),'Sem necessidade de contracepção adicional'));
   if(a.follow==='Não orientado')plan.push('Retorno não orientado');
@@ -852,6 +871,64 @@ function renderQuestion(q,parent){
   b.onclick=()=>choose(q,v);return b;
  });
 }
+function routineException(a){
+ if(a.dressing==='Não realizado')return 'Sem curativo, registre as orientações individualmente. A rotina inclui cuidados com a bandagem e o curativo.';
+ return '';
+}
+// O atalho modifica apenas as orientações. TCLE, cartão, retorno e condutas
+// individuais continuam dependendo das respostas do profissional.
+function routineSelected(a){
+ return inserted(a)&&a.counsel==='Sim'&&a.after==='Habituais'&&
+  routineExtras.every(item=>a.extras?.includes(item));
+}
+function toggleRoutine(){
+ if(!inserted(answers))return;
+ if(routineSelected(answers)){
+  for(const key of ['counsel','after','extras'])delete answers[key];
+  update();
+  return;
+ }
+ if(routineException(answers))return;
+ const apply=()=>{
+  answers.counsel='Sim';
+  answers.after='Habituais';
+  if(routineExtras.length)answers.extras=[...routineExtras];
+  $('adjustAdvice').open=false;
+  update();
+ };
+ if(answers.counsel==='Não'||['Outras','Não realizadas'].includes(answers.after))
+  return ask('Substituir as orientações?','As orientações anteriores serão substituídas por todas as orientações de rotina descritas no formulário.','Usar rotina',apply);
+ apply();
+}
+function renderAdvice(group,container){
+ const box=el('div',container,'question');
+ const button=el('button',box,'chip','Orientações de rotina realizadas');
+ button.id='routineAdvice';
+ button.setAttribute('aria-describedby','routineHint');
+ button.onclick=toggleRoutine;
+ el('p',box,'hint',routineHint).id='routineHint';
+ const details=el('details',box);
+ details.id='adjustAdvice';
+ el('summary',details,'','Ajustar orientações');
+ group.forEach(q=>renderQuestion(q,details));
+}
+function syncAdvice(a){
+ const active=inserted(a);
+ const button=$('routineAdvice'), details=$('adjustAdvice');
+ const summary=details.querySelector('summary');
+ const exception=active?routineException(a):'';
+ const hint=$('routineHint');
+ if(!active||exception)details.open=true;
+ else if(button.hidden||button.disabled)details.open=false;
+ hint.textContent=exception||routineHint;
+ hint.classList.toggle('fieldAlert',!!exception);
+ button.hidden=hint.hidden=!active;
+ summary.hidden=!active;
+ const complete=routineSelected(a);
+ button.disabled=!!exception&&!complete;
+ button.setAttribute('aria-pressed',complete);
+ summary.textContent=!complete&&(a.counsel||a.after)?'Revisar orientações individuais':'Ajustar orientações';
+}
 function buildForm(){
  questions.length=0;
  $('panels').replaceChildren();
@@ -874,6 +951,7 @@ function buildForm(){
   const container=el('div',panel,'group');
   if(group===implantFields)container.classList.add('dataFields');
   const key=group[0].key;
+  if(key==='counsel')return renderAdvice(group,container);
   group.forEach(q=>{
    if(q.key==='includeMec'){
     const summary=el('div',container,'results');summary.id='mecResults';summary.setAttribute('aria-live','polite');
@@ -914,6 +992,7 @@ function update(){
   if(q.input && !q.date && document.activeElement!==q.input && q.input.value.trim()!==(value||'')) q.input.value=value||'';
   q.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',q.multi?!!value?.includes(q.items[i]):value===q.items[i]));
  }
+ syncAdvice(answers);
  const results=matches(answers);
  $('pecReminder').hidden=!inserted(answers);
  const flags=reviewChoices(answers,results);
@@ -1102,7 +1181,7 @@ function procedureChecks(a,critical,reminders){
  if(location)critical.push(location);
  if(timing&&a.additional==='Não')critical.push(timing);
  if(a.professional==='Não palpável'&&a.events==='Ausentes')reminders.push('Confira o registro de intercorrências.');
- if(a.after==='Habituais'&&a.dressing==='Não realizado')reminders.push('Confira a orientação sobre retirada da bandagem e o curativo.');
+ if(routineException(a)&&(a.after==='Habituais'||a.extras?.includes('Curativo seco por 72 h')))critical.push(routineException(a));
  const missing=[!a.consent&&'TCLE',!a.arm&&'braço',!a.lot&&'lote',!a.expires&&'validade',!a.professional&&'palpação pelo profissional de saúde'].filter(Boolean);
  if(missing.length)reminders.push('Sem registro de '+missing.join(', ')+'.');
 }

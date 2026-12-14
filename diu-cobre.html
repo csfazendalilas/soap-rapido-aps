@@ -231,6 +231,14 @@ body:has(#tcleDialog[open]){overflow:hidden}
 @media(max-width:1080px) and (min-width:821px),(max-width:590px){
  .dataFields :is([data-field=parity],[data-field=flow]){grid-column:1/-1}
 }
+/* Uma confirmação para a rotina e edição individual quando necessário. */
+#routineAdvice{display:flex;align-items:center;gap:10px;min-height:42px;color:var(--primary);font-weight:600;line-height:1.35}
+#routineAdvice:before{content:"";flex:none;width:16px;height:16px;display:grid;place-items:center;border:1px solid #aa9de8;border-radius:5px;font-size:13px}
+#routineAdvice[aria-pressed=true]:before{content:"✓";color:white;background:var(--primary);border-color:var(--primary)}
+#routineHint{margin:8px 0 4px;line-height:1.45}
+#adjustAdvice summary{font-size:13px;width:fit-content;padding:5px 0}
+#adjustAdvice[open] summary{margin-bottom:9px}
+#adjustAdvice summary:focus-visible{outline:3px solid #cfc7ff;outline-offset:1px}
 </style>
 </head>
 <body spellcheck="false">
@@ -460,6 +468,8 @@ const moreHistory=[
  field('bmi','IMC (kg/m²)','IMC aferido'),
  field('exam','Exame físico','Achados relevantes',null,2)
 ];
+const routineExtras=[];
+const routineHint='Benefícios, riscos e efeitos adversos. Efeito contraceptivo imediato, possível aumento do fluxo e das cólicas, prevenção de IST com preservativo e procura de atendimento por febre, dor intensa, sangramento excessivo, corrimento anormal ou suspeita de expulsão ou gestação.';
 const formPages=[
  [
   [choice('reason','Motivo da escolha do DIU de cobre',['Sem hormônios','Longa duração','Praticidade','Emergência','Outro'],{multi:true}),
@@ -513,7 +523,6 @@ const formPages=[
    field('diagnoses','Outros diagnósticos (A)','Além das comorbidades já selecionadas')]
  ],
  [
-  [choice('counsel','Orientações sobre benefícios, riscos e efeitos adversos realizadas?',yesNo)],
   [choice('consent','TCLE assinado?',yesNo)],
   [choice('insertion','Inserção do DIU',['Realizada','Tentativa sem êxito','Não realizada']),
    field('why','Motivo ou dificuldade','Descreva o motivo ou a dificuldade encontrada',a=>a.insertion&&!inserted(a))],
@@ -537,10 +546,11 @@ const formPages=[
   [choice('tolerance','Condição ao término',['Bem, sem queixas','Cólica leve','Em observação','Outra'],{when:a=>attempted(a)||!!a.tolerance}),
    detail('toleranceText','Evolução','Descreva a condição ao término','tolerance','Outra')],
   [choice('card','Cartão da usuária entregue?',yesNo,{when:inserted})],
-  [choice('after','Orientações pós-inserção realizadas',['Habituais','Outras','Não realizadas'],{when:inserted,
+  [choice('counsel','Orientações sobre benefícios, riscos e efeitos adversos realizadas?',yesNo),
+   choice('after','Orientações pós-inserção realizadas',['Habituais','Outras','Não realizadas'],{when:inserted,
    hint:'Habituais incluem possível aumento de fluxo e cólicas, proteção imediata, prevenção de IST com preservativo e procura de atendimento por febre, dor intensa, sangramento excessivo, corrimento anormal, suspeita de expulsão ou gestação.'}),
-   detail('afterText','Orientações fornecidas','Descreva as orientações','after','Outras'),
-   choice('follow','Retorno orientado',['30 dias','30 a 40 dias','Conforme necessidade','Outro','Não orientado'],{when:inserted}),
+   detail('afterText','Orientações fornecidas','Descreva as orientações','after','Outras')],
+  [choice('follow','Retorno orientado',['30 dias','30 a 40 dias','Conforme necessidade','Outro','Não orientado'],{when:inserted}),
    detail('followText','Retorno combinado','Prazo ou modalidade','follow')],
   [field('notes','Observações e conduta','Orientações, exames solicitados, método alternativo ou encaminhamento',null,2)]
  ]
@@ -851,6 +861,65 @@ function renderQuestion(q,parent){
   b.onclick=()=>choose(q,v);return b;
  });
 }
+function routineException(a){
+ if(a.threads==='Não visualizados'||a.eventKinds?.includes('Suspeita de perfuração'))
+  return 'Confira a posição do DIU e registre as orientações individualmente. A rotina inclui a informação de proteção imediata.';
+ return '';
+}
+// O atalho modifica apenas as orientações. TCLE, cartão, retorno e condutas
+// individuais continuam dependendo das respostas do profissional.
+function routineSelected(a){
+ return inserted(a)&&a.counsel==='Sim'&&a.after==='Habituais'&&
+  routineExtras.every(item=>a.extras?.includes(item));
+}
+function toggleRoutine(){
+ if(!inserted(answers))return;
+ if(routineSelected(answers)){
+  for(const key of ['counsel','after','extras'])delete answers[key];
+  update();
+  return;
+ }
+ if(routineException(answers))return;
+ const apply=()=>{
+  answers.counsel='Sim';
+  answers.after='Habituais';
+  if(routineExtras.length)answers.extras=[...routineExtras];
+  $('adjustAdvice').open=false;
+  update();
+ };
+ if(answers.counsel==='Não'||['Outras','Não realizadas'].includes(answers.after))
+  return ask('Substituir as orientações?','As orientações anteriores serão substituídas por todas as orientações de rotina descritas no formulário.','Usar rotina',apply);
+ apply();
+}
+function renderAdvice(group,container){
+ const box=el('div',container,'question');
+ const button=el('button',box,'chip','Orientações de rotina realizadas');
+ button.id='routineAdvice';
+ button.setAttribute('aria-describedby','routineHint');
+ button.onclick=toggleRoutine;
+ el('p',box,'hint',routineHint).id='routineHint';
+ const details=el('details',box);
+ details.id='adjustAdvice';
+ el('summary',details,'','Ajustar orientações');
+ group.forEach(q=>renderQuestion(q,details));
+}
+function syncAdvice(a){
+ const active=inserted(a);
+ const button=$('routineAdvice'), details=$('adjustAdvice');
+ const summary=details.querySelector('summary');
+ const exception=active?routineException(a):'';
+ const hint=$('routineHint');
+ if(!active||exception)details.open=true;
+ else if(button.hidden||button.disabled)details.open=false;
+ hint.textContent=exception||routineHint;
+ hint.classList.toggle('fieldAlert',!!exception);
+ button.hidden=hint.hidden=!active;
+ summary.hidden=!active;
+ const complete=routineSelected(a);
+ button.disabled=!!exception&&!complete;
+ button.setAttribute('aria-pressed',complete);
+ summary.textContent=!complete&&(a.counsel||a.after)?'Revisar orientações individuais':'Ajustar orientações';
+}
 function buildForm(){
  questions.length=0;
  $('panels').replaceChildren();
@@ -873,6 +942,7 @@ function buildForm(){
   const container=el('div',panel,'group');
   if(group===deviceFields)container.classList.add('dataFields','deviceFields');
   const key=group[0].key;
+  if(key==='counsel')return renderAdvice(group,container);
   group.forEach(q=>{
    if(q.key==='includeMec'){
     const summary=el('div',container,'results');summary.id='mecResults';summary.setAttribute('aria-live','polite');
@@ -910,6 +980,7 @@ function update(){
   if(q.input && !q.date && document.activeElement!==q.input && q.input.value.trim()!==(value||'')) q.input.value=value||'';
   q.buttons.forEach((b,i)=>b.setAttribute('aria-pressed',q.multi?!!value?.includes(q.items[i]):value===q.items[i]));
  }
+ syncAdvice(answers);
  const results=matches(answers);
  const flags=reviewChoices(answers,results);
  showRows($('conditionsResults'),results.filter(r=>commonRows.includes(r)));
@@ -1050,6 +1121,7 @@ function procedureChecks(a,critical,reminders){
  if(a.events==='Presentes'&&!a.eventsText)reminders.push('Registre a conduta diante da intercorrência.');
  if(a.hemostasis==='Não'||a.threads==='Não visualizados'||a.eventKinds?.includes('Suspeita de perfuração'))critical.push('Revise hemostasia, fios e intercorrências. Registre a conduta antes de encerrar.');
  if(!inserted(a))return;
+ if(routineException(a)&&a.after==='Habituais')critical.push(routineException(a));
  if(a.postpartum?.includes('menos de 48 h')&&a.technique==='Habitual com PVPI')critical.push('A técnica habitual é ambulatorial. Revise a descrição no pós-parto imediato.');
  if(a.position==='Não realizado'||a.cervix==='Não realizado')reminders.push('Confira o exame ginecológico e a técnica utilizada.');
  if(a.model==='Outro'&&(!a.duration||!a.modelText))reminders.push('Confira o modelo e a duração segundo o fabricante.');
